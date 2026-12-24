@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Finance_Oi" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>Product — <?= typeof storeName !== "undefined" && storeName ? storeName : "Oi Cake & Bakery" ?></title>
+  <title>Product — Oi Cake &amp; Bakery</title>
   <? if (typeof include === "function") { ?>
     <?!= include('Styles'); ?>
   <? } ?>
@@ -355,8 +355,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_URL = (typeof appUrl !== "undefined" && appUrl) ? "<?= appUrl ?>" : "";
-    const INITIAL_USER = (typeof appUser !== "undefined" && appUser) ? null : null;
+    const APP_URL = "";
+    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
+    const SESSION_STORAGE_KEY = "oi_finance_user";
     const DEFAULT_MENUS = ['Dashboard', 'Sales', 'Product', 'Stock', 'HPP', 'DataOrderOnline', 'DataGabungan', 'Report'];
     const PAGE_ICONS = { Dashboard: '⌂', Sales: '▤', Product: '▣', Stock: '▥', HPP: '◰', DataOrderOnline: '▧', DataGabungan: '◫', Report: '▤' };
     const SYNC_CHANNEL = 'oi_cake_product_sync_v1';
@@ -380,6 +381,46 @@
     };
 
     const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+
+    function hasGasRunner_() {
+      return typeof google !== 'undefined' && google && google.script && google.script.run;
+    }
+
+    function callGasJsonp_(action, params, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__oiGasProd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const script = document.createElement('script');
+        const url = new URL(GAS_EXEC_URL);
+
+        url.searchParams.set('action', action);
+        url.searchParams.set('callback', cbName);
+        Object.keys(params || {}).forEach(k => {
+          if (params[k] !== undefined && params[k] !== null) {
+            url.searchParams.set(k, String(params[k]));
+          }
+        });
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Koneksi ke Web App Google Apps Script timeout.'));
+        }, timeoutMs || 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = res => { cleanup(); resolve(res); };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Gagal memuat Web App Google Apps Script. Periksa akses deployment (Anyone).'));
+        };
+
+        script.src = url.toString();
+        document.body.appendChild(script);
+      });
+    }
 
     function isSafeUrl_(raw) {
       const s = String(raw || '').trim();
@@ -413,8 +454,7 @@
         const m = String(raw || '').replace(/["'\s]+/g, '').match(/(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i);
         if (m && m[1] && isSafeUrl_(m[1])) return m[1];
       }
-      const fb = String(APP_URL || '').replace(/["']+/g, '').trim().split('?')[0].split('#')[0];
-      return isSafeUrl_(fb) ? fb : '';
+      return '';
     }
 
     function resetNavigationState_() {
@@ -435,8 +475,19 @@
       const bar = document.getElementById('routeProgress');
       if (bar) bar.style.width = '82%';
 
-      const base = resolveAppUrl_();
-      const target = base ? `${base}?page=${encodeURIComponent(cleanPage)}` : `./${encodeURIComponent(cleanPage)}-Oi.html`;
+      const base = hasGasRunner_() ? resolveAppUrl_() : '';
+      const pageMap = {
+        Dashboard: './dashboard-Oi.html',
+        Sales: './sales-Oi.html',
+        Product: './product-Oi.html',
+        Stock: './stock-Oi.html',
+        HPP: './hpp-Oi.html',
+        DataOrderOnline: './dataorderonline-Oi.html',
+        DataGabungan: './datagabungan-Oi.html',
+        Report: './report-Oi.html'
+      };
+      const target = base ? `${base}?page=${encodeURIComponent(cleanPage)}` : (pageMap[cleanPage] || `./${encodeURIComponent(cleanPage.toLowerCase())}-Oi.html`);
+
       clearTimeout(navFallbackTimer);
       navFallbackTimer = setTimeout(resetNavigationState_, 6500);
 
@@ -451,13 +502,21 @@
       });
     }
 
+    function clearStoredSession_() {
+      try {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+    }
+
     function doLogout() {
       if (!confirm('Apakah Anda yakin ingin logout?')) return;
+      clearStoredSession_();
       const done = () => {
         isNavigating = false;
         window.location.href = './login-Oi.html';
       };
-      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.logout === 'function') {
+      if (hasGasRunner_() && typeof google.script.run.logout === 'function') {
         google.script.run.withSuccessHandler(done).withFailureHandler(done).logout();
       } else {
         done();
@@ -491,9 +550,7 @@
 
     function initNav_() {
       renderNavMenu_(DEFAULT_MENUS);
-      if (typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.getMenu !== 'function') {
-        return;
-      }
+      if (!hasGasRunner_() || typeof google.script.run.getMenu !== 'function') return;
       google.script.run
         .withSuccessHandler(res => renderNavMenu_(Array.isArray(res) ? res : (res && res.menu) || DEFAULT_MENUS))
         .withFailureHandler(() => renderNavMenu_(DEFAULT_MENUS))
@@ -639,10 +696,6 @@
       if (!category) return toast('Category wajib diisi');
       if (price <= 0) return toast('Price harus lebih dari Rp 0');
 
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        return toast('Mode statis GitHub Pages: penyimpanan hanya aktif di Google Apps Script');
-      }
-
       const payload = { productID: pid, barcode, sku, productName, category, price, imageURL: rawImageUrl };
       const btn = document.getElementById('btnSaveProduct');
       isSaving = true;
@@ -651,7 +704,9 @@
       const onSuccess = res => {
         isSaving = false;
         if (btn) { btn.disabled = false; btn.textContent = 'Simpan Produk'; }
-        if (!res || res.success === false) return toast((res && res.message) || 'Gagal menyimpan produk');
+        if (!res || res.success === false || res.ok === false) {
+          return toast((res && res.message) || 'Gagal menyimpan produk');
+        }
         toast(res.message || 'Produk berhasil disimpan');
         resetProductForm();
         notifyProductChanged_();
@@ -664,52 +719,73 @@
         toast('Gagal menyimpan produk: ' + ((err && err.message) || err));
       };
 
-      const runner = google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFailure);
-      if (typeof runner.saveProduct === 'function') runner.saveProduct(payload);
-      else if (typeof runner.upsertProduct === 'function') runner.upsertProduct(payload);
-      else onFailure('Fungsi penyimpanan produk di server belum tersedia');
+      if (hasGasRunner_()) {
+        const runner = google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFailure);
+        if (typeof runner.saveProduct === 'function') runner.saveProduct(payload);
+        else if (typeof runner.upsertProduct === 'function') runner.upsertProduct(payload);
+        else onFailure('Fungsi penyimpanan produk di server belum tersedia');
+        return;
+      }
+
+      callGasJsonp_('saveProduct', {
+        productID: pid,
+        productName,
+        category,
+        price,
+        payload: JSON.stringify(payload)
+      }).then(onSuccess).catch(onFailure);
     }
 
     function removeProduct(pid, name) {
       const targetId = String(pid || '').trim();
       if (!targetId || !confirm(`Hapus produk "${name || targetId}" (${targetId})?`)) return;
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        return toast('Mode statis GitHub Pages: penghapusan hanya aktif di Google Apps Script');
+
+      const onSuccess = res => {
+        if (!res || res.success === false || res.ok === false) {
+          return toast((res && res.message) || 'Gagal menghapus produk');
+        }
+        toast(res.message || 'Produk berhasil dihapus');
+        notifyProductChanged_();
+        loadProducts();
+      };
+
+      const onFailure = err => toast('Gagal menghapus produk: ' + ((err && err.message) || err));
+
+      if (hasGasRunner_()) {
+        const runner = google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFailure);
+        if (typeof runner.deleteProduct === 'function') runner.deleteProduct(targetId);
+        else if (typeof runner.removeProduct === 'function') runner.removeProduct(targetId);
+        return;
       }
-      const runner = google.script.run
-        .withSuccessHandler(res => {
-          if (!res || res.success === false) return toast((res && res.message) || 'Gagal menghapus produk');
-          toast(res.message || 'Produk berhasil dihapus');
-          notifyProductChanged_();
-          loadProducts();
-        })
-        .withFailureHandler(err => toast('Gagal menghapus produk: ' + ((err && err.message) || err)));
-      if (typeof runner.deleteProduct === 'function') runner.deleteProduct(targetId);
-      else if (typeof runner.removeProduct === 'function') runner.removeProduct(targetId);
+
+      callGasJsonp_('deleteProduct', {
+        productID: targetId,
+        payload: JSON.stringify({ productID: targetId })
+      }).then(onSuccess).catch(onFailure);
     }
 
     function loadProducts() {
       const tbody = document.getElementById('productTableBody');
       if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="loading">Memuat data produk...</td></tr>';
 
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        products = [];
+      const onLoaded = res => {
+        products = Array.isArray(res) ? res : (res && (res.data || res.products)) || [];
         syncCategoryOptions_();
         renderProductTable();
+      };
+
+      const onError = err => {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="empty">Gagal memuat produk: ${esc((err && err.message) || err)}</td></tr>`;
+      };
+
+      if (hasGasRunner_()) {
+        const runner = google.script.run.withSuccessHandler(onLoaded).withFailureHandler(onError);
+        if (typeof runner.getProducts === 'function') runner.getProducts();
+        else if (typeof runner.getProductsWithStock === 'function') runner.getProductsWithStock();
         return;
       }
 
-      const runner = google.script.run
-        .withSuccessHandler(res => {
-          products = Array.isArray(res) ? res : (res && (res.data || res.products)) || [];
-          syncCategoryOptions_();
-          renderProductTable();
-        })
-        .withFailureHandler(err => {
-          if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="empty">Gagal memuat produk: ${esc((err && err.message) || err)}</td></tr>`;
-        });
-      if (typeof runner.getProducts === 'function') runner.getProducts();
-      else if (typeof runner.getProductsWithStock === 'function') runner.getProductsWithStock();
+      callGasJsonp_('products', {}).then(onLoaded).catch(onError);
     }
 
     function initPwa_() {
