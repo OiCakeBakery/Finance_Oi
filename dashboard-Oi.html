@@ -11,6 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <base target="_top">
+  <title>Dashboard — Oi Cake &amp; Bakery</title>
   <? if (typeof include === "function") { ?>
     <?!= include('Styles'); ?>
   <? } ?>
@@ -140,102 +141,26 @@
       transition: all 0.18s ease;
     }
 
-    .pill-btn:hover {
-      background: #f8f1eb;
-    }
+    .pill-btn:hover { background: #f8f1eb; }
+    .pill-btn.active { background: #4f0906; color: #fff; border-color: #4f0906; }
 
-    .pill-btn.active {
-      background: #4f0906;
-      color: #fff;
-      border-color: #4f0906;
-    }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .chart-box { position: relative; height: 290px; width: 100%; }
+    .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 
-    .stats-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
+    .trend-bar-track { width: 100%; height: 7px; background: #efe6de; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .trend-bar-fill { height: 100%; background: linear-gradient(90deg, #4f0906, #a8422b); border-radius: 999px; }
 
-    .chart-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
+    .badge-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+    .badge-online { background: #e6f4ea; color: #137333; }
+    .badge-offline { background: #fef3c7; color: #92400e; }
+    .badge-status { background: #f3ece6; color: #4f0906; }
+    .badge-paid { background: #e0f2fe; color: #075985; }
+    .badge-cancel { background: #fee2e2; color: #991b1b; }
 
-    .chart-box {
-      position: relative;
-      height: 290px;
-      width: 100%;
-    }
-
-    .split-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-
-    .trend-bar-track {
-      width: 100%;
-      height: 7px;
-      background: #efe6de;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-
-    .trend-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #4f0906, #a8422b);
-      border-radius: 999px;
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-
-    .badge-online {
-      background: #e6f4ea;
-      color: #137333;
-    }
-
-    .badge-offline {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-status {
-      background: #f3ece6;
-      color: #4f0906;
-    }
-
-    .badge-paid {
-      background: #e0f2fe;
-      color: #075985;
-    }
-
-    .badge-cancel {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .sub-metric {
-      font-size: 11.5px;
-      color: #6b5b52;
-      margin-top: 4px;
-      line-height: 1.35;
-    }
-
-    #btnInstallPwa[hidden] { display: none; }
+    .sub-metric { font-size: 11.5px; color: #6b5b52; margin-top: 4px; line-height: 1.35; }
+    #btnInstallPwa[hidden], #btnInstallPwaMobile[hidden] { display: none; }
 
     @media (max-width: 1100px) {
       .stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -367,9 +292,7 @@
           </div>
           <span class="badge-pill badge-status" id="dailyChartBadge">7 Hari</span>
         </div>
-        <div class="chart-box">
-          <canvas id="dailyRevenueChart"></canvas>
-        </div>
+        <div class="chart-box"><canvas id="dailyRevenueChart"></canvas></div>
       </div>
 
       <div class="panel" style="margin-top:0;">
@@ -380,9 +303,7 @@
           </div>
           <span class="badge-pill badge-online" id="channelChartBadge">Per Hari</span>
         </div>
-        <div class="chart-box">
-          <canvas id="dailyChannelChart"></canvas>
-        </div>
+        <div class="chart-box"><canvas id="dailyChannelChart"></canvas></div>
       </div>
     </section>
 
@@ -398,12 +319,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>#</th>
-                <th>Jenis Roti / Produk</th>
-                <th>Terjual</th>
-                <th>Omzet</th>
-              </tr>
+              <tr><th>#</th><th>Jenis Roti / Produk</th><th>Terjual</th><th>Omzet</th></tr>
             </thead>
             <tbody id="trendingBreadBody">
               <tr><td colspan="4" class="loading">Memuat tren roti...</td></tr>
@@ -423,12 +339,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>#</th>
-                <th>Pelanggan</th>
-                <th>Order</th>
-                <th>Total Belanja</th>
-              </tr>
+              <tr><th>#</th><th>Pelanggan</th><th>Order</th><th>Total Belanja</th></tr>
             </thead>
             <tbody id="topCustomersBody">
               <tr><td colspan="4" class="loading">Memuat data pelanggan...</td></tr>
@@ -452,15 +363,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>ID</th>
-              <th>Tanggal</th>
-              <th>Pelanggan</th>
-              <th>Kanal</th>
-              <th>Item Roti</th>
-              <th>Status</th>
-              <th>Total</th>
-            </tr>
+            <tr><th>ID</th><th>Tanggal</th><th>Pelanggan</th><th>Kanal</th><th>Item Roti</th><th>Status</th><th>Total</th></tr>
           </thead>
           <tbody id="detailTxBody">
             <tr><td colspan="7" class="loading">Memuat detail transaksi...</td></tr>
@@ -483,12 +386,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Nama produk</th>
-              <th>ID Produk</th>
-              <th>Kategori</th>
-              <th>Harga</th>
-            </tr>
+            <tr><th>Nama produk</th><th>ID Produk</th><th>Kategori</th><th>Harga</th></tr>
           </thead>
           <tbody id="latestBody">
             <tr><td colspan="4" class="loading">Memuat data produk...</td></tr>
@@ -503,9 +401,10 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_URL = (typeof appUrl !== "undefined" && appUrl) ? "<?= appUrl ?>" : "";
-const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const APP_URL = "";
 const EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
+const SESSION_STORAGE_KEY = "oi_finance_user";
+const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
 let selectedDays = 7;
 let cachedDashData = null;
@@ -527,21 +426,80 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
-function goPage(page) {
-  const cleanPage = String(page || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-  if (!cleanPage) return;
-  const base = (typeof APP_URL === "string" && APP_URL.indexOf("http") === 0)
-    ? APP_URL.split("?")[0]
-    : EXEC_URL;
-  const targetUrl = base + "?page=" + encodeURIComponent(cleanPage);
+function readStoredSession_() {
   try {
-    window.top.location.href = targetUrl;
-  } catch (e) {
-    window.location.href = targetUrl;
+    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && (parsed.username || parsed.email) ? parsed : null;
+  } catch (_) {
+    return null;
   }
 }
 
+function clearStoredSession_() {
+  try {
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch (_) {}
+}
+
+function callGasJsonp_(action, params, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const cbName = "__oiGasDash_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    const script = document.createElement("script");
+    const url = new URL(EXEC_URL);
+    url.searchParams.set("action", action);
+    url.searchParams.set("callback", cbName);
+    Object.keys(params || {}).forEach(k => url.searchParams.set(k, String(params[k] ?? "")));
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Timeout"));
+    }, timeoutMs || 12000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = res => { cleanup(); resolve(res); };
+    script.onerror = () => { cleanup(); reject(new Error("JSONP error")); };
+    script.src = url.toString();
+    document.body.appendChild(script);
+  });
+}
+
+function goPage(page) {
+  const cleanPage = String(page || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!cleanPage) return;
+
+  if (hasGasRunner_()) {
+    const base = (typeof APP_URL === "string" && APP_URL.indexOf("http") === 0)
+      ? APP_URL.split("?")[0]
+      : EXEC_URL;
+    const targetUrl = base + "?page=" + encodeURIComponent(cleanPage);
+    try { window.top.location.href = targetUrl; } catch (e) { window.location.href = targetUrl; }
+    return;
+  }
+
+  const pageMap = {
+    Dashboard: "./dashboard-Oi.html",
+    Product: "./product-Oi.html",
+    Stock: "./stock-Oi.html",
+    Sales: "./sales-Oi.html",
+    HPP: "./hpp-Oi.html",
+    Report: "./report-Oi.html",
+    DataOrderOnline: "./dataorderonline-Oi.html",
+    DataGabungan: "./datagabungan-Oi.html",
+    User: "./login-Oi.html"
+  };
+  window.location.href = pageMap[cleanPage] || "./dashboard-Oi.html";
+}
+
 function doLogout() {
+  clearStoredSession_();
   if (!hasGasRunner_()) {
     window.location.href = "./login-Oi.html";
     return;
@@ -873,10 +831,20 @@ function setPeriodDays(days) {
 
 function refreshAllDashboard(notify) {
   if (!hasGasRunner_()) {
-    applyAllViews();
-    document.getElementById('lastSyncLabel').textContent = 'Mode statis GitHub Pages (menunggu backend Apps Script)';
+    let completed = 0;
+    const finish = () => {
+      completed += 1;
+      if (completed >= 3) {
+        applyAllViews();
+        if (notify) showToast('Data dashboard diperbarui');
+      }
+    };
+    callGasJsonp_('dashboard', {}).then(r => { if (r && r.success) cachedDashData = r; }).catch(() => {}).finally(finish);
+    callGasJsonp_('combined', { limit: 300 }).then(r => { if (r && r.success && Array.isArray(r.data)) cachedCombinedRows = r.data; }).catch(() => {}).finally(finish);
+    callGasJsonp_('products', {}).then(r => { if (r && r.success && Array.isArray(r.data)) cachedProducts = r.data; }).catch(() => {}).finally(finish);
     return;
   }
+
   let completed = 0;
   function doneOne() {
     completed += 1;
@@ -910,10 +878,24 @@ function initPwa_() {
   }
 }
 
+function applyUserChip_(u) {
+  const name = (u && (u.username || u.name || u.email)) || 'User';
+  const role = (u && u.role) || 'Staff';
+  document.getElementById('userName').textContent = name;
+  document.getElementById('userRole').textContent = role;
+  document.getElementById('userAvatar').textContent = String(name).charAt(0).toUpperCase();
+}
+
 function init() {
   initPwa_();
   if (!hasGasRunner_()) {
-    buildNav();
+    const storedUser = readStoredSession_();
+    if (!storedUser) {
+      window.location.href = "./login-Oi.html";
+      return;
+    }
+    applyUserChip_(storedUser);
+    buildNav(storedUser.menu);
     refreshAllDashboard(false);
     return;
   }
@@ -924,9 +906,7 @@ function init() {
       }).getAppUrl();
       return;
     }
-    document.getElementById('userName').textContent = u.username;
-    document.getElementById('userRole').textContent = u.role;
-    document.getElementById('userAvatar').textContent = (u.username || 'U').charAt(0).toUpperCase();
+    applyUserChip_(u);
     google.script.run.withSuccessHandler(buildNav).getMenu();
   }).checkLogin();
   refreshAllDashboard(false);
