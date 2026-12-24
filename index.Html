@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Finance_Oi" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>Selamat Datang - <?= storeName ?></title>
+  <title id="pageTitle">Selamat Datang - OiCakeBakery</title>
   <style>
     :root {
       --bg: #faf6f0;
@@ -122,6 +122,8 @@
       opacity: 0.40;
       border: 3px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      object-fit: cover;
     }
     @media (max-width: 640px) {
       .hero-logo { top: 18px; right: 18px; }
@@ -246,19 +248,13 @@
   </style>
 </head>
 <body>
-  <? var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? appUrl : ""; ?>
-  <? var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl) ? homeUrl : (safeBaseUrl ? safeBaseUrl + "?page=Home" : "Home.html"); ?>
-  <? var safeOrderOnlineUrl = (typeof orderOnlineUrl !== "undefined" && orderOnlineUrl) ? orderOnlineUrl : ((typeof orderUrl !== "undefined" && orderUrl) ? orderUrl : (safeBaseUrl ? safeBaseUrl + "?page=OrderOnLine" : "OrderOnLine.html")); ?>
-  <? var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl) ? loginUrl : (safeBaseUrl ? safeBaseUrl + "?page=Login" : "Login.html"); ?>
-  <? var safeHeroImg = (typeof heroImageUrl !== "undefined" && heroImageUrl) ? heroImageUrl : ((typeof loginImageUrl !== "undefined" && loginImageUrl) ? loginImageUrl : ""); ?>
-
   <header>
     <div class="nav">
-      <a class="brand" data-nav="home" href="<?= safeHomeUrl ?>" target="_top"><?= storeName ?></a>
+      <a id="brandLink" class="brand" data-nav="home" href="./index.html">OiCakeBakery</a>
       <div class="nav-actions">
         <button id="btnInstallPwa" class="btn btn-primary" type="button" hidden>Install App</button>
-        <a class="btn btn-outline" data-nav="order" href="<?= safeOrderOnlineUrl ?>" target="_top">OrderOnLine</a>
-        <a class="btn btn-outline" data-nav="login" href="<?= safeLoginUrl ?>" target="_top">Masuk ke POS</a>
+        <a class="btn btn-outline" data-nav="order" href="./OrderOnLine.html">OrderOnLine</a>
+        <a class="btn btn-outline" data-nav="login" href="./Login.html">Masuk ke POS</a>
       </div>
     </div>
   </header>
@@ -266,22 +262,22 @@
   <main>
     <section class="hero">
       <div class="hero-card">
-        <img id="heroBgImg" class="hero-bg-img" alt="Roti artisanal segar <?= storeName ?>" referrerpolicy="no-referrer" />
+        <img id="heroBgImg" class="hero-bg-img" alt="Roti artisanal segar OiCakeBakery" referrerpolicy="no-referrer" />
         <div class="hero-overlay"></div>
 
-        <div class="hero-logo">
-          <?!= include('BrandLogo'); ?>
+        <div class="hero-logo" id="brandLogoSlot">
+          <img class="oi-logo-mark" src="./icons/icon-192.png" alt="Logo OiCakeBakery" />
         </div>
 
         <div class="hero-content">
           <span class="badge">Freshly Baked, Every Day</span>
           <h1>Pesan Roti &amp; Kue Favorit Anda Secara Online</h1>
           <p class="subtitle">
-            Pilih produk segar dari <strong><?= storeName ?></strong>, atur metode ambil di toko atau antar ke lokasi Anda, dan dapatkan kode pesanan secara instan.
+            Pilih produk segar dari <strong id="storeNameInline">OiCakeBakery</strong>, atur metode ambil di toko atau antar ke lokasi Anda, dan dapatkan kode pesanan secara instan.
           </p>
           <div class="cta-row">
-            <a id="btnBuatOrder" class="btn btn-primary" data-nav="order" href="<?= safeOrderOnlineUrl ?>" target="_top">Buat Order Sekarang</a>
-            <a class="btn btn-light-outline" data-nav="login" href="<?= safeLoginUrl ?>" target="_top">Masuk ke POS</a>
+            <a id="btnBuatOrder" class="btn btn-primary" data-nav="order" href="./OrderOnLine.html">Buat Order Sekarang</a>
+            <a class="btn btn-light-outline" data-nav="login" href="./Login.html">Masuk ke POS</a>
           </div>
         </div>
       </div>
@@ -303,91 +299,67 @@
     </section>
   </main>
 
-  <footer>
-    <?= storeName ?><?= storeAddress ? " • " + storeAddress : "" ?><?= storePhone ? " • " + storePhone : "" ?>
-  </footer>
+  <footer id="storeFooter">OiCakeBakery • Proses Keuangan</footer>
 
   <script>
     (function () {
-      const serverUrls = {
-        home: <?= JSON.stringify(safeHomeUrl) ?>,
-        order: <?= JSON.stringify(safeOrderOnlineUrl) ?>,
-        login: <?= JSON.stringify(safeLoginUrl) ?>
+      const APP_CONFIG = {
+        storeName: "OiCakeBakery",
+        storeAddress: "",
+        storePhone: "",
+        execUrl: "", // Isi URL /exec Apps Script jika ingin mengarahkan navigasi ke Web App
+        customHeroUrl: "https://drive.google.com/file/d/1Ad9kAcrZxF3zJtdiUAwp23dIrbUHTciY/view?usp=drive_link"
       };
 
-      const pageMap = {
-        home: "Home",
-        order: "OrderOnLine",
-        login: "Login"
-      };
+      const titleEl = document.getElementById("pageTitle");
+      const brandEl = document.getElementById("brandLink");
+      const storeInlineEl = document.getElementById("storeNameInline");
+      const footerEl = document.getElementById("storeFooter");
 
-      function sanitizeExecUrl(raw, pageName) {
-        let s = String(raw || "").trim();
-        s = s.replace(/^["']+|["']+$/g, "").replace(/%22/gi, "");
-
-        const scriptMatch = s.match(/(https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec(?:\?[^#\s]*)?)/i);
-        if (scriptMatch && scriptMatch[1]) {
-          const baseExec = scriptMatch[1].split("?")[0];
-          return baseExec + "?page=" + encodeURIComponent(pageName);
-        }
-
-        if (/^https?:\/\//i.test(s) && s.indexOf("googleusercontent.com") === -1) {
-          return s;
-        }
-
-        const combined = String(window.location.href || "") + " " + String(document.referrer || "");
-        const execMatch = combined.match(/(https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec)/i);
-        if (execMatch && execMatch[1]) {
-          return execMatch[1] + "?page=" + encodeURIComponent(pageName);
-        }
-
-        return pageName + ".html";
+      if (titleEl) titleEl.textContent = "Selamat Datang - " + APP_CONFIG.storeName;
+      if (brandEl) brandEl.textContent = APP_CONFIG.storeName;
+      if (storeInlineEl) storeInlineEl.textContent = APP_CONFIG.storeName;
+      if (footerEl) {
+        const parts = [APP_CONFIG.storeName, APP_CONFIG.storeAddress, APP_CONFIG.storePhone].filter(Boolean);
+        footerEl.textContent = parts.join(" • ");
       }
 
+      const pageMap = {
+        home: { gas: "Home", staticFile: "./index.html" },
+        order: { gas: "OrderOnLine", staticFile: "./OrderOnLine.html" },
+        login: { gas: "Login", staticFile: "./Login.html" }
+      };
+
       function resolveNavUrl(key, fallbackHref) {
-        const pageName = pageMap[key] || "Home";
-        if (window.location.protocol === "file:") {
-          return pageName + ".html";
+        const target = pageMap[key] || pageMap.home;
+        const execMatch =
+          (APP_CONFIG.execUrl || "").match(/(https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec)/i) ||
+          (window.location.href || "").match(/(https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec)/i);
+
+        if (execMatch && execMatch[1]) {
+          return execMatch[1] + "?page=" + encodeURIComponent(target.gas);
         }
-        return sanitizeExecUrl(serverUrls[key] || fallbackHref, pageName);
+        return target.staticFile || fallbackHref;
       }
 
       document.querySelectorAll("a[data-nav]").forEach(function (link) {
         const key = link.getAttribute("data-nav");
-        const initialUrl = resolveNavUrl(key, link.getAttribute("href"));
-        if (initialUrl) {
-          link.setAttribute("href", initialUrl);
-        }
-
-        link.addEventListener("click", function (ev) {
-          const targetUrl = resolveNavUrl(key, link.getAttribute("href"));
-          if (!targetUrl) return;
-          ev.preventDefault();
-          try {
-            window.top.location.href = targetUrl;
-          } catch (err) {
-            window.location.href = targetUrl;
-          }
-        });
+        const resolved = resolveNavUrl(key, link.getAttribute("href"));
+        if (resolved) link.setAttribute("href", resolved);
       });
 
       function normalizeImageUrl(rawUrl) {
         const s = String(rawUrl || "").trim();
         if (!s) return "";
-
         const driveMatch =
           s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
           s.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
           s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-
         if (driveMatch && driveMatch[1]) {
           return "https://lh3.googleusercontent.com/d/" + driveMatch[1];
         }
         return s;
       }
-
-      const customHeroUrl = "https://drive.google.com/file/d/1Ad9kAcrZxF3zJtdiUAwp23dIrbUHTciY/view?usp=drive_link";
-      const serverHeroUrl = <?= JSON.stringify(safeHeroImg) ?>;
 
       const fallbackBreadImg =
         "data:image/svg+xml;charset=UTF-8," +
@@ -412,7 +384,7 @@
 
       const imgEl = document.getElementById("heroBgImg");
       if (imgEl) {
-        const resolvedHero = normalizeImageUrl(customHeroUrl) || normalizeImageUrl(serverHeroUrl);
+        const resolvedHero = normalizeImageUrl(APP_CONFIG.customHeroUrl);
         imgEl.onerror = function () {
           this.onerror = null;
           this.src = fallbackBreadImg;
@@ -420,7 +392,14 @@
         imgEl.src = resolvedHero || fallbackBreadImg;
       }
 
-      // PWA install prompt & Service Worker registration (untuk host HTTPS/GitHub Pages)
+      const logoImg = document.querySelector("#brandLogoSlot img");
+      if (logoImg) {
+        logoImg.onerror = function () {
+          this.style.display = "none";
+        };
+      }
+
+      // PWA install prompt & Service Worker registration
       let deferredPrompt = null;
       const installBtn = document.getElementById("btnInstallPwa");
 
@@ -440,7 +419,11 @@
         });
       }
 
-      if ("serviceWorker" in navigator && window.location.protocol === "https:" && !window.location.hostname.includes("script.google.com")) {
+      if (
+        "serviceWorker" in navigator &&
+        window.location.protocol === "https:" &&
+        !window.location.hostname.includes("script.google.com")
+      ) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("./service-worker.js").catch(function () {});
         });
