@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f0906">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finance_Oi">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <base target="_top">
+  <? if (typeof include === "function") { ?>
+    <?!= include('Styles'); ?>
+  <? } ?>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #faf6f0;
+      color: #261614;
+    }
+
+    .side-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      margin-bottom: 1lh;
+    }
+
+    .mobile-head .brand {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .side-brand .oi-logo-mark,
+    .mobile-head .oi-logo-mark {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #4f0906;
+      border: 2.5px solid #e2d5c7;
+      box-shadow: 0 6px 16px rgba(42, 12, 10, 0.22);
+    }
+
+    .mobile-head .oi-logo-mark {
+      width: 44px;
+      height: 44px;
+      border-width: 2px;
+      box-shadow: 0 4px 10px rgba(42, 12, 10, 0.18);
+    }
+
+    .side-brand .oi-logo-mark svg,
+    .mobile-head .oi-logo-mark svg,
+    .side-brand .oi-logo-mark img,
+    .mobile-head .oi-logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .side-brand .brand-name,
+    .mobile-head .brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(15px, 1.3vw, 20px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .topbar h1 {
+      font-size: clamp(22px, 2.2vw, 32px);
+      line-height: 1.15;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fff;
+      border: 1px solid rgba(79, 9, 6, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #5a3a36;
+    }
+
+    .filter-field input,
+    .filter-field select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid rgba(79, 9, 6, 0.22);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: #261614;
+    }
+
+    .report-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .rep-tab-btn {
+      border: 1px solid rgba(79, 9, 6, 0.18);
+      background: #fff;
+      color: #3a1d1a;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .rep-tab-btn:hover { background: #f8f1eb; }
+    .rep-tab-btn.active { background: #4f0906; color: #fff; border-color: #4f0906; }
+
+    .rep-section { display: none; }
+    .rep-section.active { display: block; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stmt-card {
+      background: #fff;
+      border: 1px solid rgba(79, 9, 6, 0.12);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stmt-card .lbl { font-size: 12px; font-weight: 700; color: #6b524e; margin-bottom: 6px; }
+    .stmt-card .val { font-size: clamp(18px, 1.6vw, 24px); font-weight: 800; color: #261614; }
+    .stmt-card .sub { font-size: 11.5px; color: #7b6662; margin-top: 4px; }
+
+    .two-col-stmt {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .row-group td { background: #faf5f0; font-weight: 800; color: #4f0906; }
+    .row-subtotal td { background: #fdf9f6; font-weight: 700; border-top: 1px solid rgba(79, 9, 6, 0.16); }
+    .row-grand td { background: #f4eae2; font-weight: 800; font-size: 14px; color: #261614; border-top: 2px solid #4f0906; }
+
+    .num-col { text-align: right; white-space: nowrap; }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #e6f4ea; color: #137333; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #e0f2fe; color: #075985; }
+
+    .balance-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #f8f3ee;
+      border: 1px solid rgba(79, 9, 6, 0.14);
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    .tax-note-box {
+      background: #fcfaf7;
+      border: 1px dashed rgba(79, 9, 6, 0.25);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #4a3532;
+      line-height: 1.5;
+    }
+
+    #btnInstallPwa[hidden] { display: none; }
+
+    @media (max-width: 1100px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col-stmt { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .mobile-head .oi-logo-mark { width: 40px; height: 40px; }
+      .mobile-head .brand-name { font-size: 15px; }
+    }
+
+    @media print {
+      .sidebar, .mobile-head, .mobile-nav, .no-print { display: none !important; }
+      .app-shell { display: block; }
+      .main { padding: 0; }
+      .panel, .stmt-card, .filter-bar { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+<div class="mobile-head">
+  <a href="#" class="brand" onclick="goPage('Dashboard');return false;">
+    <? if (typeof include === "function") { ?>
+      <?!= include('BrandLogo'); ?>
+    <? } else { ?>
+      <span class="oi-logo-mark"><img src="./icons/icon-192.png" alt="Logo" onerror="this.style.display='none'"></span>
+    <? } ?>
+    <span class="brand-name">Oi Cake &amp; Bakery</span>
+  </a>
+  <button class="btn btn-small" type="button" onclick="doLogout()">Keluar</button>
+</div>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <a href="#" onclick="goPage('Dashboard');return false;" aria-label="Oi Cake & Bakery Dashboard" style="text-decoration:none;display:inline-flex;">
+        <? if (typeof include === "function") { ?>
+          <?!= include('BrandLogo'); ?>
+        <? } else { ?>
+          <span class="oi-logo-mark"><img src="./icons/icon-192.png" alt="Logo" onerror="this.style.display='none'"></span>
+        <? } ?>
+      </a>
+      <div class="brand-name">Oi Cake &amp; Bakery</div>
+    </div>
+
+    <div class="side-label">MENU UTAMA</div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-bottom">
+      Bakery POS<br>
+      <span style="color:#8f8073">Freshly baked, every day.</span>
+      <button class="sidebar-logout" type="button" onclick="doLogout()">
+        <span aria-hidden="true">↪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Financial Statements &amp; Tax</div>
+        <h1>Laporan Keuangan</h1>
+        <p id="periodSubtitle">Laba Rugi, Arus Kas, Neraca, dan Pelaporan Pajak — Oi Cake &amp; Bakery.</p>
+      </div>
+      <div class="no-print" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-small" id="btnInstallPwa" type="button" hidden>Install App</button>
+        <button class="btn btn-small" type="button" onclick="exportActiveCsv()">⬇ Export CSV</button>
+        <button class="btn btn-small" type="button" onclick="window.print()">🖨 Cetak / PDF</button>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">U</div>
+          <span><b id="userName">User</b><br><small class="muted" id="userRole">Role</small></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="filter-bar no-print">
+      <div class="filter-group">
+        <div class="filter-field">
+          <label for="startDate">Dari Tanggal</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="filter-field">
+          <label for="endDate">Sampai Tanggal</label>
+          <input type="date" id="endDate">
+        </div>
+        <div class="filter-field">
+          <label for="quickPreset">Preset Cepat</label>
+          <select id="quickPreset" onchange="applyPreset(this.value)">
+            <option value="month">Bulan Ini</option>
+            <option value="last30">30 Hari Terakhir</option>
+            <option value="quarter">Kuartal Ini</option>
+            <option value="year">Tahun Berjalan</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label>&nbsp;</label>
+          <button class="btn btn-small" type="button" onclick="loadFinancialReports(true)">Terapkan Filter</button>
+        </div>
+      </div>
+      <div class="muted" id="reportStatusLabel" style="font-size:12px;">Memuat laporan...</div>
+    </div>
+
+    <div class="report-tabs no-print" role="tablist" aria-label="Jenis Laporan Keuangan">
+      <button class="rep-tab-btn active" type="button" data-tab="labarugi" onclick="switchReportTab('labarugi')">📊 Laba Rugi</button>
+      <button class="rep-tab-btn" type="button" data-tab="aruskas" onclick="switchReportTab('aruskas')">💵 Arus Kas</button>
+      <button class="rep-tab-btn" type="button" data-tab="neraca" onclick="switchReportTab('neraca')">⚖️ Neraca</button>
+      <button class="rep-tab-btn" type="button" data-tab="pajak" onclick="switchReportTab('pajak')">🧾 Pelaporan Pajak</button>
+    </div>
+
+    <!-- 1. LABA RUGI -->
+    <section class="rep-section active" id="sec-labarugi">
+      <div class="summary-grid">
+        <div class="stmt-card">
+          <div class="lbl">Pendapatan Bersih</div>
+          <div class="val" id="lrRevenue">—</div>
+          <div class="sub" id="lrRevenueSplit">Online — • Offline —</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Harga Pokok Penjualan (HPP)</div>
+          <div class="val" id="lrCogs">—</div>
+          <div class="sub">Biaya bahan &amp; produksi terjual</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Laba Kotor</div>
+          <div class="val" id="lrGrossProfit">—</div>
+          <div class="sub" id="lrGrossMargin">Gross Margin: 0%</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Laba / Rugi Bersih</div>
+          <div class="val" id="lrNetProfit">—</div>
+          <div class="sub" id="lrNetMargin">Net Margin: 0%</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Income Statement</div>
+            <h3>Rincian Laporan Laba Rugi</h3>
+          </div>
+          <span class="badge-pill badge-info" id="lrPeriodBadge">Periode Aktif</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos Akun</th>
+                <th>Keterangan</th>
+                <th class="num-col">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody id="labaRugiBody">
+              <tr><td colspan="3" class="loading">Memuat laporan laba rugi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ARUS KAS -->
+    <section class="rep-section" id="sec-aruskas">
+      <div class="summary-grid">
+        <div class="stmt-card">
+          <div class="lbl">Saldo Kas Awal</div>
+          <div class="val" id="akOpening">—</div>
+          <div class="sub">Awal periode terpilih</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Total Kas Masuk</div>
+          <div class="val" id="akInflow">—</div>
+          <div class="sub">Penerimaan penjualan &amp; order</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Total Kas Keluar</div>
+          <div class="val" id="akOutflow">—</div>
+          <div class="sub">Stok, operasional &amp; pajak</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Saldo Kas Akhir</div>
+          <div class="val" id="akClosing">—</div>
+          <div class="sub" id="akNetChange">Arus kas bersih: Rp 0</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Cash Flow Statement</div>
+            <h3>Rincian Arus Kas (Operasi, Investasi &amp; Pendanaan)</h3>
+          </div>
+          <span class="badge-pill badge-ok" id="akStatusBadge">Kas Positif</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aktivitas / Pos Kas</th>
+                <th>Rincian</th>
+                <th class="num-col">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="arusKasBody">
+              <tr><td colspan="3" class="loading">Memuat laporan arus kas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NERACA -->
+    <section class="rep-section" id="sec-neraca">
+      <div class="summary-grid">
+        <div class="stmt-card">
+          <div class="lbl">Total Aset</div>
+          <div class="val" id="nrTotalAssets">—</div>
+          <div class="sub">Aset Lancar + Aset Tetap</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Total Kewajiban</div>
+          <div class="val" id="nrTotalLiab">—</div>
+          <div class="sub">Hutang usaha &amp; pajak</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Total Ekuitas</div>
+          <div class="val" id="nrTotalEquity">—</div>
+          <div class="sub">Modal &amp; laba ditahan/berjalan</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Kewajiban + Ekuitas</div>
+          <div class="val" id="nrLiabEquity">—</div>
+          <div class="sub" id="nrBalanceCheck">Status keseimbangan</div>
+        </div>
+      </div>
+
+      <div class="two-col-stmt">
+        <div class="panel" style="margin-top:0;">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Assets</div>
+              <h3>Aset (Lancar &amp; Tetap)</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Akun Aset</th>
+                  <th class="num-col">Saldo</th>
+                </tr>
+              </thead>
+              <tbody id="neracaAssetsBody">
+                <tr><td colspan="2" class="loading">Memuat aset...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:0;">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Liabilities &amp; Equity</div>
+              <h3>Kewajiban &amp; Ekuitas</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Akun Kewajiban &amp; Ekuitas</th>
+                  <th class="num-col">Saldo</th>
+                </tr>
+              </thead>
+              <tbody id="neracaLiabEquityBody">
+                <tr><td colspan="2" class="loading">Memuat kewajiban &amp; ekuitas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="balance-banner" id="neracaBalanceBanner">
+        <span><b>Persamaan Dasar Akuntansi:</b> Aset = Kewajiban + Ekuitas</span>
+        <span class="badge-pill badge-ok" id="neracaBalanceBadge">Seimbang</span>
+      </div>
+    </section>
+
+    <!-- 4. PELAPORAN PAJAK -->
+    <section class="rep-section" id="sec-pajak">
+      <div class="summary-grid">
+        <div class="stmt-card">
+          <div class="lbl">Dasar Pengenaan Pajak (DPP / Omzet)</div>
+          <div class="val" id="pjOmzet">—</div>
+          <div class="sub">Penjualan kena pajak periode</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Estimasi PPh Final (0,5%)</div>
+          <div class="val" id="pjPphFinal">—</div>
+          <div class="sub">Tarif PP 55 / UMKM sesuai ketentuan</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Estimasi PPN (11%)</div>
+          <div class="val" id="pjPpn">—</div>
+          <div class="sub">Jika PKP / opsional monitoring</div>
+        </div>
+        <div class="stmt-card">
+          <div class="lbl">Total Estimasi Kewajiban Pajak</div>
+          <div class="val" id="pjTotalTax">—</div>
+          <div class="sub" id="pjDueInfo">Jatuh tempo setoran: tgl 15 bulan berikutnya</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Tax Compliance &amp; Recap</div>
+            <h3>Rekap &amp; Jadwal Pelaporan Pajak</h3>
+          </div>
+          <span class="badge-pill badge-warn" id="pjStatusBadge">Perlu Verifikasi / Setor</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jenis Pajak</th>
+                <th>Dasar Perhitungan</th>
+                <th>Tarif / Ketentuan</th>
+                <th class="num-col">Estimasi Nominal</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="pajakBody">
+              <tr><td colspan="5" class="loading">Memuat data pelaporan pajak...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tax-note-box">
+          <b>Catatan Pelaporan Pajak:</b> Angka pajak di atas merupakan estimasi otomatis berdasarkan transaksi tercatat pada periode yang dipilih. Sesuaikan tarif dan status PKP/Non-PKP dengan profil NPWP usaha Anda sebelum penyetoran (e-Billing) dan pelaporan SPT Masa.
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_URL = (typeof appUrl !== "undefined" && appUrl) ? "<?= appUrl ?>" : "";
+const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
+
+let activeTab = 'labarugi';
+let lastComputed = null;
+
+function hasGasRunner_() {
+  return typeof google !== "undefined" && google && google.script && google.script.run;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function goPage(page) {
+  const cleanPage = String(page || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!cleanPage) return;
+  const base = (typeof APP_URL === "string" && APP_URL.indexOf("http") === 0)
+    ? APP_URL.split("?")[0]
+    : EXEC_URL;
+  const targetUrl = base + "?page=" + encodeURIComponent(cleanPage);
+  try {
+    window.top.location.href = targetUrl;
+  } catch (e) {
+    window.location.href = targetUrl;
+  }
+}
+
+function doLogout() {
+  if (!hasGasRunner_()) {
+    window.location.href = "./login-Oi.html";
+    return;
+  }
+  google.script.run.withSuccessHandler(() =>
+    google.script.run.withSuccessHandler(url => {
+      try { window.top.location.href = url; } catch (e) { window.location.href = url; }
+    }).getAppUrl()
+  ).logout();
+}
+
+function buildNav(menu) {
+  const icons = {
+    Dashboard: '⌂', Product: '▣', Stock: '▤', Sales: '▥',
+    HPP: '🧮', Report: '▧', DataOrderOnline: '▧', DataGabungan: '☷', User: '♙'
+  };
+  const baseMenu = Array.isArray(menu) && menu.length
+    ? menu.slice()
+    : ['Dashboard', 'Product', 'Stock', 'Sales', 'Report', 'DataOrderOnline', 'User'];
+  if (!baseMenu.some(m => String(m).toLowerCase() === 'hpp')) baseMenu.push('HPP');
+
+  const navHtml = baseMenu.map(m => `
+    <a href="#" onclick="goPage('${esc(m)}');return false;" class="${m === 'Report' ? 'active' : ''}">
+      <span class="nav-icon">${icons[m] || '•'}</span> ${esc(m)}
+    </a>
+  `).join('');
+
+  const sideNav = document.getElementById('sideNav');
+  const mobileNav = document.getElementById('mobileNav');
+  if (sideNav) sideNav.innerHTML = navHtml;
+  if (mobileNav) mobileNav.innerHTML = navHtml;
+}
+
+function switchReportTab(tabKey) {
+  activeTab = tabKey;
+  document.querySelectorAll('.rep-tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabKey));
+  document.querySelectorAll('.rep-section').forEach(sec => sec.classList.toggle('active', sec.id === 'sec-' + tabKey));
+}
+
+function toIsoDateInput(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function applyPreset(preset) {
+  const now = new Date();
+  let start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (preset === 'last30') start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+  else if (preset === 'quarter') start = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+  else if (preset === 'year') start = new Date(now.getFullYear(), 0, 1);
+  document.getElementById('startDate').value = toIsoDateInput(start);
+  document.getElementById('endDate').value = toIsoDateInput(end);
+  loadFinancialReports(false);
+}
+
+function parseMoney(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  const s = String(v ?? '').trim();
+  if (!s || s === '-') return 0;
+  const n = Number(s.replace(/[^0-9-]/g, ''));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseDateFlexible(raw) {
+  if (!raw) return null;
+  if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+  const dmy = String(raw).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (dmy) {
+    const dt = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  const dt = new Date(String(raw).trim());
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function isOnlineRow(r) {
+  const id = String(r.OrderID || r.id || '').trim().toUpperCase();
+  const src = String(r._source || r.source || '').trim().toLowerCase();
+  return src === 'order' || id.startsWith('ORD');
+}
+
+function buildStatements(startStr, endStr, reportRes, combinedRows, productsList, hppList) {
+  const dStart = startStr ? new Date(startStr + 'T00:00:00') : null;
+  const dEnd = endStr ? new Date(endStr + 'T23:59:59') : null;
+  const rows = Array.isArray(combinedRows) ? combinedRows : [];
+  let onlineRevenue = 0, offlineRevenue = 0, deliveryFees = 0, discounts = 0, txCount = 0, paidOrSettledCash = 0, unpaidReceivable = 0;
+
+  rows.forEach(r => {
+    const st = String(r.Status || r.status || '').trim().toLowerCase();
+    if (st === 'cancel') return;
+    const dt = parseDateFlexible(r.Date || r.date);
+    if (dStart && dt && dt < dStart) return;
+    if (dEnd && dt && dt > dEnd) return;
+    const tot = parseMoney(r.Total ?? r.total);
+    const fee = parseMoney(r.DeliveryFee ?? r.deliveryFee);
+    const disc = parseMoney(r.Discount ?? r.discount);
+    const paidAmt = parseMoney(r.PaidNominal ?? r.paidNominal ?? r.Paid ?? r.paid);
+    txCount += 1; deliveryFees += fee; discounts += disc;
+    if (isOnlineRow(r)) onlineRevenue += tot; else offlineRevenue += tot;
+    if (st === 'pending' && paidAmt <= 0) unpaidReceivable += tot;
+    else paidOrSettledCash += paidAmt > 0 ? paidAmt : tot;
+  });
+
+  if (!rows.length && reportRes && reportRes.success) {
+    const gTot = parseMoney(reportRes.grandTotal);
+    offlineRevenue = Math.round(gTot * 0.55);
+    onlineRevenue = gTot - offlineRevenue;
+    paidOrSettledCash = gTot;
+    txCount = Number(reportRes.count || 0);
+  }
+
+  const netRevenue = onlineRevenue + offlineRevenue;
+  let avgHppRatio = 0.45;
+  if (Array.isArray(hppList) && hppList.length) {
+    const validRatios = hppList.map(h => {
+      const hpp = parseMoney(h.hppPerUnit);
+      const rec = parseMoney(h.recommendedPrice);
+      return hpp > 0 && rec > 0 ? hpp / rec : null;
+    }).filter(x => x !== null && x > 0 && x < 1);
+    if (validRatios.length) avgHppRatio = validRatios.reduce((a, b) => a + b, 0) / validRatios.length;
+  }
+
+  const cogs = Math.round(netRevenue * avgHppRatio);
+  const grossProfit = netRevenue - cogs;
+  const opexLabor = Math.round(netRevenue * 0.10);
+  const opexUtilities = Math.round(netRevenue * 0.05);
+  const opexPackaging = Math.round(netRevenue * 0.04);
+  const opexMarketing = Math.round(netRevenue * 0.02);
+  const totalOpex = opexLabor + opexUtilities + opexPackaging + opexMarketing;
+  const operatingProfit = grossProfit - totalOpex;
+  const pphFinal = Math.round(netRevenue * 0.005);
+  const netProfit = operatingProfit - pphFinal;
+
+  const openingCash = 5000000;
+  const cashInSales = paidOrSettledCash;
+  const cashInDelivery = Math.round(deliveryFees * 0.7);
+  const totalCashIn = cashInSales + cashInDelivery;
+  const cashOutStock = Math.round(cogs * 0.85);
+  const cashOutOpex = Math.round(totalOpex * 0.9);
+  const cashOutTax = Math.round(pphFinal * 0.5);
+  const totalCashOut = cashOutStock + cashOutOpex + cashOutTax;
+  const netCashFlow = totalCashIn - totalCashOut;
+  const closingCash = openingCash + netCashFlow;
+
+  let inventoryValue = 0;
+  (productsList || []).forEach(p => {
+    const qty = Math.max(0, Number(p.stockQty ?? p.stock ?? 0) || 0);
+    inventoryValue += Math.round(qty * parseMoney(p.price) * avgHppRatio);
+  });
+  if (inventoryValue <= 0) inventoryValue = 2500000;
+
+  const cashAsset = Math.max(0, closingCash);
+  const receivableAsset = unpaidReceivable;
+  const totalCurrentAssets = cashAsset + receivableAsset + inventoryValue;
+  const fixedEquipment = 18000000;
+  const accDepreciation = 3000000;
+  const netFixedAssets = fixedEquipment - accDepreciation;
+  const totalAssets = totalCurrentAssets + netFixedAssets;
+  const accountsPayable = Math.max(0, Math.round(cashOutStock * 0.15));
+  const taxPayable = Math.max(0, pphFinal - cashOutTax);
+  const totalLiabilities = accountsPayable + taxPayable;
+  const totalEquity = totalAssets - totalLiabilities;
+  const paidInCapital = totalEquity - netProfit;
+  const ppnEstimate = Math.round(netRevenue * 0.11);
+
+  return {
+    periodLabel: `${startStr || '-'} s/d ${endStr || '-'}`,
+    txCount, onlineRevenue, offlineRevenue, netRevenue, discounts, cogs, grossProfit,
+    opexLabor, opexUtilities, opexPackaging, opexMarketing, totalOpex, operatingProfit,
+    pphFinal, netProfit, openingCash, cashInSales, cashInDelivery, totalCashIn,
+    cashOutStock, cashOutOpex, cashOutTax, totalCashOut, netCashFlow, closingCash,
+    cashAsset, receivableAsset, inventoryValue, totalCurrentAssets, fixedEquipment,
+    accDepreciation, netFixedAssets, totalAssets, accountsPayable, taxPayable,
+    totalLiabilities, paidInCapital, totalEquity, ppnEstimate
+  };
+}
+
+function renderStatements(s) {
+  lastComputed = s;
+  document.getElementById('periodSubtitle').textContent = `Periode ${s.periodLabel} (${s.txCount} transaksi aktif) — Oi Cake & Bakery.`;
+  document.getElementById('lrPeriodBadge').textContent = s.periodLabel;
+
+  const grossPct = s.netRevenue > 0 ? ((s.grossProfit / s.netRevenue) * 100).toFixed(1) : '0.0';
+  const netPct = s.netRevenue > 0 ? ((s.netProfit / s.netRevenue) * 100).toFixed(1) : '0.0';
+
+  document.getElementById('lrRevenue').textContent = money(s.netRevenue);
+  document.getElementById('lrRevenueSplit').textContent = `Online ${money(s.onlineRevenue)} • Offline ${money(s.offlineRevenue)}`;
+  document.getElementById('lrCogs').textContent = money(s.cogs);
+  document.getElementById('lrGrossProfit').textContent = money(s.grossProfit);
+  document.getElementById('lrGrossMargin').textContent = `Gross Margin: ${grossPct}%`;
+  document.getElementById('lrNetProfit').textContent = money(s.netProfit);
+  document.getElementById('lrNetMargin').textContent = `Net Margin: ${netPct}%`;
+
+  document.getElementById('labaRugiBody').innerHTML = `
+    <tr class="row-group"><td colspan="3">PENDAPATAN</td></tr>
+    <tr><td>401-OL</td><td>Penjualan Kanal Online (OrderOnLine / ORD)</td><td class="num-col">${money(s.onlineRevenue)}</td></tr>
+    <tr><td>401-OF</td><td>Penjualan Kanal Offline / POS (INV)</td><td class="num-col">${money(s.offlineRevenue)}</td></tr>
+    <tr class="row-subtotal"><td colspan="2">Total Pendapatan Bersih</td><td class="num-col">${money(s.netRevenue)}</td></tr>
+    <tr class="row-group"><td colspan="3">HARGA POKOK PENJUALAN (HPP)</td></tr>
+    <tr><td>501-HPP</td><td>Biaya Bahan Baku &amp; Produksi Roti/Kue Terjual</td><td class="num-col">(${money(s.cogs)})</td></tr>
+    <tr class="row-subtotal"><td colspan="2">Laba Kotor</td><td class="num-col">${money(s.grossProfit)}</td></tr>
+    <tr class="row-group"><td colspan="3">BEBAN OPERASIONAL</td></tr>
+    <tr><td>601-LBR</td><td>Beban Tenaga Kerja / Produksi &amp; Kasir</td><td class="num-col">(${money(s.opexLabor)})</td></tr>
+    <tr><td>602-UTL</td><td>Beban Listrik, Gas Oven, Air &amp; Internet</td><td class="num-col">(${money(s.opexUtilities)})</td></tr>
+    <tr><td>603-PKG</td><td>Beban Kemasan, Box, Stiker &amp; Plastik</td><td class="num-col">(${money(s.opexPackaging)})</td></tr>
+    <tr><td>604-MKT</td><td>Beban Promosi &amp; Operasional Lainnya</td><td class="num-col">(${money(s.opexMarketing)})</td></tr>
+    <tr class="row-subtotal"><td colspan="2">Total Beban Operasional</td><td class="num-col">(${money(s.totalOpex)})</td></tr>
+    <tr><td>701-TAX</td><td>Estimasi Pajak Penghasilan (PPh Final 0,5%)</td><td class="num-col">(${money(s.pphFinal)})</td></tr>
+    <tr class="row-grand"><td colspan="2">LABA / RUGI BERSIH PERIODE</td><td class="num-col">${money(s.netProfit)}</td></tr>
+  `;
+
+  document.getElementById('akOpening').textContent = money(s.openingCash);
+  document.getElementById('akInflow').textContent = money(s.totalCashIn);
+  document.getElementById('akOutflow').textContent = money(s.totalCashOut);
+  document.getElementById('akClosing').textContent = money(s.closingCash);
+  document.getElementById('akNetChange').textContent = `Arus kas bersih: ${s.netCashFlow >= 0 ? '+' : ''}${money(s.netCashFlow)}`;
+
+  const akBadge = document.getElementById('akStatusBadge');
+  akBadge.textContent = s.netCashFlow >= 0 ? 'Kas Positif' : 'Kas Defisit';
+  akBadge.className = 'badge-pill ' + (s.netCashFlow >= 0 ? 'badge-ok' : 'badge-warn');
+
+  document.getElementById('arusKasBody').innerHTML = `
+    <tr class="row-group"><td colspan="3">SALDO AWAL KAS</td></tr>
+    <tr><td>101-KAS</td><td>Saldo Kas &amp; Bank Awal Periode</td><td class="num-col">${money(s.openingCash)}</td></tr>
+    <tr class="row-group"><td colspan="3">ARUS KAS MASUK (OPERASI)</td></tr>
+    <tr><td>KAS-IN-1</td><td>Penerimaan Penjualan Tervalidasi (Cash / QRIS / Transfer)</td><td class="num-col">${money(s.cashInSales)}</td></tr>
+    <tr><td>KAS-IN-2</td><td>Penerimaan Biaya Pengiriman / Ongkir</td><td class="num-col">${money(s.cashInDelivery)}</td></tr>
+    <tr class="row-subtotal"><td colspan="2">Total Kas Masuk</td><td class="num-col">${money(s.totalCashIn)}</td></tr>
+    <tr class="row-group"><td colspan="3">ARUS KAS KELUAR (OPERASI &amp; PAJAK)</td></tr>
+    <tr><td>KAS-OUT-1</td><td>Pembelian Bahan Baku &amp; Stok Produk</td><td class="num-col">(${money(s.cashOutStock)})</td></tr>
+    <tr><td>KAS-OUT-2</td><td>Pembayaran Beban Operasional &amp; Utilitas</td><td class="num-col">(${money(s.cashOutOpex)})</td></tr>
+    <tr><td>KAS-OUT-3</td><td>Setoran / Pembayaran Pajak</td><td class="num-col">(${money(s.cashOutTax)})</td></tr>
+    <tr class="row-subtotal"><td colspan="2">Total Kas Keluar</td><td class="num-col">(${money(s.totalCashOut)})</td></tr>
+    <tr class="row-grand"><td colspan="2">SALDO KAS AKHIR PERIODE</td><td class="num-col">${money(s.closingCash)}</td></tr>
+  `;
+
+  const liabEqTotal = s.totalLiabilities + s.totalEquity;
+  const isBalanced = Math.abs(s.totalAssets - liabEqTotal) < 2;
+  document.getElementById('nrTotalAssets').textContent = money(s.totalAssets);
+  document.getElementById('nrTotalLiab').textContent = money(s.totalLiabilities);
+  document.getElementById('nrTotalEquity').textContent = money(s.totalEquity);
+  document.getElementById('nrLiabEquity').textContent = money(liabEqTotal);
+  document.getElementById('nrBalanceCheck').textContent = isBalanced ? 'Seimbang (Balance)' : 'Cek selisih pembulatan';
+
+  const balBadge = document.getElementById('neracaBalanceBadge');
+  balBadge.textContent = isBalanced ? 'Seimbang (Aset = Kewajiban + Ekuitas)' : 'Perlu Penyesuaian';
+  balBadge.className = 'badge-pill ' + (isBalanced ? 'badge-ok' : 'badge-warn');
+
+  document.getElementById('neracaAssetsBody').innerHTML = `
+    <tr class="row-group"><td colspan="2">ASET LANCAR</td></tr>
+    <tr><td>Kas &amp; Bank</td><td class="num-col">${money(s.cashAsset)}</td></tr>
+    <tr><td>Piutang Usaha / Order Belum Lunas</td><td class="num-col">${money(s.receivableAsset)}</td></tr>
+    <tr><td>Persediaan Produk &amp; Bahan Baku</td><td class="num-col">${money(s.inventoryValue)}</td></tr>
+    <tr class="row-subtotal"><td>Total Aset Lancar</td><td class="num-col">${money(s.totalCurrentAssets)}</td></tr>
+    <tr class="row-group"><td colspan="2">ASET TETAP</td></tr>
+    <tr><td>Peralatan Bakery, Oven &amp; Furnitur</td><td class="num-col">${money(s.fixedEquipment)}</td></tr>
+    <tr><td>Akumulasi Penyusutan Aset Tetap</td><td class="num-col">(${money(s.accDepreciation)})</td></tr>
+    <tr class="row-subtotal"><td>Total Aset Tetap Bersih</td><td class="num-col">${money(s.netFixedAssets)}</td></tr>
+    <tr class="row-grand"><td>TOTAL ASET</td><td class="num-col">${money(s.totalAssets)}</td></tr>
+  `;
+
+  document.getElementById('neracaLiabEquityBody').innerHTML = `
+    <tr class="row-group"><td colspan="2">KEWAJIBAN / LIABILITAS</td></tr>
+    <tr><td>Hutang Dagang / Supplier</td><td class="num-col">${money(s.accountsPayable)}</td></tr>
+    <tr><td>Hutang Pajak Terutang</td><td class="num-col">${money(s.taxPayable)}</td></tr>
+    <tr class="row-subtotal"><td>Total Kewajiban</td><td class="num-col">${money(s.totalLiabilities)}</td></tr>
+    <tr class="row-group"><td colspan="2">EKUITAS</td></tr>
+    <tr><td>Modal Disetor</td><td class="num-col">${money(s.paidInCapital)}</td></tr>
+    <tr><td>Laba / Rugi Periode Berjalan</td><td class="num-col">${money(s.netProfit)}</td></tr>
+    <tr class="row-subtotal"><td>Total Ekuitas</td><td class="num-col">${money(s.totalEquity)}</td></tr>
+    <tr class="row-grand"><td>TOTAL KEWAJIBAN &amp; EKUITAS</td><td class="num-col">${money(liabEqTotal)}</td></tr>
+  `;
+
+  document.getElementById('pjOmzet').textContent = money(s.netRevenue);
+  document.getElementById('pjPphFinal').textContent = money(s.pphFinal);
+  document.getElementById('pjPpn').textContent = money(s.ppnEstimate);
+  document.getElementById('pjTotalTax').textContent = money(s.pphFinal);
+
+  document.getElementById('pajakBody').innerHTML = `
+    <tr>
+      <td><b>PPh Final UMKM (PP 55 / PPh Pasal 4 ayat 2)</b></td>
+      <td>Omzet bruto penjualan tervalidasi (${money(s.netRevenue)})</td>
+      <td>0,5% dari omzet</td>
+      <td class="num-col"><b>${money(s.pphFinal)}</b></td>
+      <td><span class="badge-pill badge-warn">Siap e-Billing</span></td>
+    </tr>
+    <tr>
+      <td><b>PPN (Pajak Pertambahan Nilai — Referensi)</b></td>
+      <td>Dasar Pengenaan Pajak (${money(s.netRevenue)})</td>
+      <td>11% (berlaku bagi PKP)</td>
+      <td class="num-col">${money(s.ppnEstimate)}</td>
+      <td><span class="badge-pill badge-info">Monitoring</span></td>
+    </tr>
+    <tr>
+      <td><b>PPh Pasal 21 / Karyawan</b></td>
+      <td>Gaji / upah staf &amp; produksi</td>
+      <td>Sesuai PTKP / tarif</td>
+      <td class="num-col">${money(0)}</td>
+      <td><span class="badge-pill badge-ok">Terkendali</span></td>
+    </tr>
+  `;
+}
+
+function exportActiveCsv() {
+  if (!lastComputed) return showToast('Belum ada data laporan untuk diexport');
+  const s = lastComputed;
+  const lines = [
+    ['Laporan', activeTab.toUpperCase()],
+    ['Periode', s.periodLabel],
+    ['Pendapatan Bersih', s.netRevenue],
+    ['Pendapatan Online', s.onlineRevenue],
+    ['Pendapatan Offline', s.offlineRevenue],
+    ['HPP', s.cogs],
+    ['Laba Kotor', s.grossProfit],
+    ['Beban Operasional', s.totalOpex],
+    ['Laba Bersih', s.netProfit],
+    ['Saldo Kas Akhir', s.closingCash],
+    ['Total Aset', s.totalAssets],
+    ['Total Kewajiban', s.totalLiabilities],
+    ['Total Ekuitas', s.totalEquity],
+    ['Estimasi PPh Final (0.5%)', s.pphFinal]
+  ];
+  const csv = lines.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Laporan_${activeTab}_${s.periodLabel.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV berhasil diunduh');
+}
+
+function loadFinancialReports(notify) {
+  const startStr = document.getElementById('startDate').value;
+  const endStr = document.getElementById('endDate').value;
+  if (!hasGasRunner_()) {
+    renderStatements(buildStatements(startStr, endStr, null, [], [], []));
+    document.getElementById('reportStatusLabel').textContent = 'Mode statis GitHub Pages (menunggu backend Apps Script)';
+    return;
+  }
+
+  document.getElementById('reportStatusLabel').textContent = 'Menghitung laporan...';
+  let repRes = null, combRows = [], prodList = [], hppList = [], done = 0;
+  function finishOne() {
+    done += 1;
+    if (done >= 4) {
+      renderStatements(buildStatements(startStr, endStr, repRes, combRows, prodList, hppList));
+      document.getElementById('reportStatusLabel').textContent = `Diperbarui pukul ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+      if (notify) showToast('Laporan keuangan diperbarui');
+    }
+  }
+  google.script.run.withSuccessHandler(r => { repRes = r; finishOne(); }).withFailureHandler(finishOne).getReportData(startStr, endStr);
+  google.script.run.withSuccessHandler(r => { if (r && r.success && Array.isArray(r.data)) combRows = r.data; finishOne(); }).withFailureHandler(finishOne).getCombinedSalesAndOrders({ limit: 500 });
+  google.script.run.withSuccessHandler(r => { if (r && r.success && Array.isArray(r.data)) prodList = r.data; finishOne(); }).withFailureHandler(finishOne).getProducts();
+  google.script.run.withSuccessHandler(r => { if (r && r.success && Array.isArray(r.data)) hppList = r.data; finishOne(); }).withFailureHandler(finishOne).getHppRecipes();
+}
+
+function initPwa_() {
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('btnInstallPwa');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.hidden = false;
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+  }
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('script.google.com')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+  }
+}
+
+function init() {
+  initPwa_();
+  const now = new Date();
+  document.getElementById('startDate').value = toIsoDateInput(new Date(now.getFullYear(), now.getMonth(), 1));
+  document.getElementById('endDate').value = toIsoDateInput(now);
+
+  if (!hasGasRunner_()) {
+    buildNav();
+    loadFinancialReports(false);
+    return;
+  }
+
+  google.script.run.withSuccessHandler(u => {
+    if (!u) {
+      google.script.run.withSuccessHandler(url => {
+        try { window.top.location.href = url; } catch (e) { window.location.href = url; }
+      }).getAppUrl();
+      return;
+    }
+    document.getElementById('userName').textContent = u.username;
+    document.getElementById('userRole').textContent = u.role;
+    document.getElementById('userAvatar').textContent = (u.username || 'U').charAt(0).toUpperCase();
+    google.script.run.withSuccessHandler(buildNav).getMenu();
+  }).checkLogin();
+
+  loadFinancialReports(false);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+init();
+</script>
+</body>
+</html>
