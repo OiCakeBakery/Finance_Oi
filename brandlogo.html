@@ -1,0 +1,176 @@
+<style>
+  .oi-center-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100%;
+    margin: 0 auto;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .oi-logo-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: auto;
+    transform: translateY(-6px);
+    background: #4f0906;
+    border: 1px solid #e2d5c7;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  }
+
+  .brand:hover .oi-logo-mark,
+  .side-brand:hover .oi-logo-mark,
+  .oi-logo-mark:hover {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 3px 8px rgba(79, 9, 6, 0.22);
+  }
+
+  .oi-logo-mark svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    margin: auto;
+    shape-rendering: geometricPrecision;
+    text-rendering: geometricPrecision;
+  }
+
+  .side-brand .oi-logo-mark {
+    width: 160px;
+    height: 160px;
+  }
+</style>
+
+<div class="oi-center-wrap">
+  <span class="oi-logo-mark" aria-hidden="true">
+    <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="oiTextShadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#2a0402" flood-opacity="0.25" />
+        </filter>
+        <clipPath id="oiCircleClip">
+          <circle cx="100" cy="100" r="98" />
+        </clipPath>
+      </defs>
+
+      <g clip-path="url(#oiCircleClip)">
+        <!-- Lingkaran Dasar Logo -->
+        <circle cx="100" cy="100" r="98" fill="#520a07" stroke="#ffffff" stroke-width="4" />
+
+        <!-- Lingkaran Bergerigi / Scallop diperbesar lagi dengan scale(1.24) -->
+        <path
+          d="M 100 13.5
+             C 104.7 13.5, 108.3 15.6, 112.9 16.9
+             C 117.5 18.2, 121.6 16.3, 126.0 18.7
+             C 130.4 21.1, 132.3 25.3, 136.3 28.4
+             C 140.2 31.5, 144.8 31.5, 148.1 35.4
+             C 151.4 39.2, 151.4 43.8, 154.5 47.7
+             C 157.6 51.7, 161.8 53.6, 164.2 58.0
+             C 166.6 62.4, 164.7 66.5, 166.0 71.1
+             C 167.3 75.7, 169.4 79.3, 169.4 84.0
+             C 169.4 88.7, 167.3 92.3, 166.0 96.9
+             C 164.7 101.5, 166.6 105.6, 164.2 110.0
+             C 161.8 114.4, 157.6 116.3, 154.5 120.3
+             C 151.4 124.2, 151.4 128.8, 148.1 132.6
+             C 144.8 136.5, 140.2 136.5, 136.3 139.6
+             C 132.3 142.7, 130.4 146.9, 126.0 149.3
+             C 121.6 151.7, 117.5 149.8, 112.9 151.1
+             C 108.3 152.4, 104.7 154.5, 100.0 154.5
+             C 95.3 154.5, 91.7 152.4, 87.1 151.1
+             C 82.5 149.8, 78.4 151.7, 74.0 149.3
+             C 69.6 146.9, 67.7 142.7, 63.7 139.6
+             C 59.8 136.5, 55.2 136.5, 51.9 132.6
+             C 48.6 128.8, 48.6 124.2, 45.5 120.3
+             C 42.4 116.3, 38.2 114.4, 35.8 110.0
+             C 33.4 105.6, 35.3 101.5, 34.0 96.9
+             C 32.7 92.3, 30.6 88.7, 30.6 84.0
+             C 30.6 79.3, 32.7 75.7, 34.0 71.1
+             C 35.3 66.5, 33.4 62.4, 35.8 58.0
+             C 38.2 53.6, 42.4 51.7, 45.5 47.7
+             C 48.6 43.8, 48.6 39.2, 51.9 35.4
+             C 55.2 31.5, 59.8 31.5, 63.7 28.4
+             C 67.7 25.3, 69.6 21.1, 74.0 18.7
+             C 78.4 16.3, 82.5 18.2, 87.1 16.9
+             C 91.7 15.6, 95.3 13.5, 100 13.5 Z"
+          transform="translate(100, 100) scale(1.24) translate(-100, -84)"
+          fill="#fbf4ec"
+        />
+
+        <!-- Topi Koki -->
+        <g transform="translate(65, 34) rotate(-18)" stroke="#5b110d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M9,24 L25,24 L25,29 L9,29 Z" fill="#ffffff" />
+          <path
+            d="M9,24
+               C5,23 3,19 4,15 C5,12 8,10 11,10
+               C11,6 15,3 19,4 C23,5 25,8 25,12
+               C28,12 31,15 30,19 C29,22 27,24 25,24 Z"
+            fill="#ffffff"
+          />
+          <path d="M12,14 C11,17 11,20 12,22" fill="none" />
+          <path d="M17,12 C17,15 17,19 17,22" fill="none" />
+          <path d="M22,14 C23,17 23,20 22,22" fill="none" />
+        </g>
+
+        <!-- Monogram "Oi" di dalam lingkaran bergerigi -->
+        <g filter="url(#oiTextShadow)" fill="#a6221b">
+          <path
+            d="M111,46
+               C128,46 138,59 136,80 C133,106 112,130 86,130
+               C66,130 55,117 57,96 C60,70 83,46 111,46 Z
+               M107,59
+               C90,59 75,78 73,98 C71,112 78,119 89,119
+               C106,119 119,100 121,79 C122,66 116,59 107,59 Z"
+          />
+          <ellipse cx="144" cy="77" rx="7.5" ry="6.2" transform="rotate(-12 144 77)" />
+          <path
+            d="M136,90
+               C142,89 146,92 144,100 L139,118
+               C138,122 140,124 143,123 C146,122 149,119 151,116
+               L154,119 C150,126 144,131 136,131
+               C129,131 125,126 127,118 L132,99
+               C133,94 131,92 128,92 Z"
+          />
+        </g>
+
+        <!-- Teks Tipis "Oi Cake & Bakery" di dalam lingkaran bergerigi -->
+        <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="300" font-size="14" letter-spacing="0.35" text-anchor="middle">
+          <text x="100" y="158" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round">Oi Cake &amp; Bakery</text>
+          <text x="100" y="158" fill="#a6221b">Oi Cake &amp; Bakery</text>
+        </g>
+      </g>
+    </svg>
+  </span>
+</div>
+
+<script>
+  (function() {
+    if (window.__OI_BRAND_SYNC_BOUND__) return;
+    window.__OI_BRAND_SYNC_BOUND__ = true;
+    const STOCK_SYNC_CHANNEL = "oi_cake_stock_sync_v1";
+    const STOCK_SYNC_KEY = "oi_cake_stock_updated_at";
+    try {
+      window.addEventListener("storage", ev => {
+        if (ev && ev.key === STOCK_SYNC_KEY && ev.newValue) {
+          try { sessionStorage.setItem(STOCK_SYNC_KEY, String(ev.newValue)); } catch (_) {}
+        }
+      });
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel(STOCK_SYNC_CHANNEL);
+        ch.onmessage = ev => {
+          if (ev && ev.data && ev.data.at) {
+            try { sessionStorage.setItem(STOCK_SYNC_KEY, String(ev.data.at)); } catch (_) {}
+          }
+        };
+      }
+    } catch (_) {}
+  })();
+</script>
