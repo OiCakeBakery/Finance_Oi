@@ -1,0 +1,120 @@
+const CACHE_VERSION = "finance-oi-v1.0.0";
+const STATIC_CACHE = `static-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
+
+// Daftarkan hanya file yang benar-benar ada di repo agar cache.addAll tidak gagal
+const PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./offline.html",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
+];
+
+// Install: pre-cache aset inti
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      for (const url of PRECACHE_URLS) {
+        try {
+          await cache.add(url);
+        } catch (err) {
+          // Lewati jika file opsional (misalnya offline.html atau ikon) belum diunggah
+        }
+      }
+    })
+  );
+  self.skipWaiting();
+});
+
+// Activate: hapus cache versi lama
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+// Helper: cek apakah request mengarah ke Google Apps Script
+function isAppsScriptRequest(url) {
+  return (
+    url.hostname.includes("script.google.com") ||
+    url.hostname.includes("googleusercontent.com")
+  );
+}
+
+// Helper: cek apakah request aset statis
+function isStaticAsset(url) {
+  return /\.(?:css|js|mjs|png|jpg|jpeg|webp|svg|gif|ico|woff2?|json)$/i.test(
+    url.pathname
+  );
+}
+
+// Fetch: strategi offline-ready
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  // 1. Jangan cache panggilan dinamis Google Apps Script /exec
+  if (isAppsScriptRequest(url)) {
+    return;
+  }
+
+  // 2. Navigasi halaman (HTML): Network-first dengan fallback cache & offline.html
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cachedPage = await caches.match(request);
+          if (cachedPage) return cachedPage;
+
+          const cachedIndex = await caches.match("./index.html");
+          if (cachedIndex) return cachedIndex;
+
+          const offlinePage = await caches.match("./offline.html");
+          if (offlinePage) return offlinePage;
+
+          return new Response("Offline — koneksi internet tidak tersedia.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+        })
+    );
+    return;
+  }
+
+  // 3. Aset statis satu origin: Cache-first + update di latar belakang
+  if (url.origin === self.location.origin && isStaticAsset(url)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
+    );
+  }
+});
