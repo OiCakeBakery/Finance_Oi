@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c3f1d">
+  <link rel="manifest" href="./manifest.json">
+
+  <title>Login — <?!= typeof storeName !== "undefined" && storeName ? storeName : "Oi Cake & Bakery" ?></title>
+
+  <? if (typeof include === "function") { ?>
+    <?!= include('Styles'); ?>
+  <? } ?>
+
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --primary: #7c3f1d;
+      --primary-hover: #5e2e14;
+      --text: #2b1d14;
+      --muted: #6e5a4f;
+      --border: #e2d5c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+
+    .auth-art {
+      position: relative;
+      background: linear-gradient(160deg, #3a2315 0%, #5c361e 55%, #28170d 100%);
+      color: #fff;
+      padding: 48px 36px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .auth-art h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .auth-art p {
+      margin: 0;
+      max-width: 460px;
+      color: rgba(255, 248, 238, 0.88);
+    }
+
+    .auth-art-logo {
+      position: absolute;
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .auth-art .oi-logo-mark {
+      width: 350px;
+      height: 350px;
+      opacity: 0.6;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(43, 29, 20, 0.08);
+    }
+
+    .back-home-wrap {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2d5c7;
+      background: #faf6f0;
+      color: #7c3f1d;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-back-home:hover {
+      background: #f0e6d8;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .oi-logo-mark,
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #4f0906;
+      border: 1px solid #e2d5c7;
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-top: 14px;
+    }
+
+    h2 { margin: 4px 0 6px; font-size: 1.45rem; }
+    .sub { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      margin: 14px 0 18px;
+      border-radius: 10px;
+      background: #f5efe7;
+      border: 1px solid #e2d5c7;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: #6b4e3d;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .auth-tab.is-active {
+      background: #7c3f1d;
+      color: #ffffff;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #4a3529;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6c7b7;
+      border-radius: 10px;
+      background: #ffffff;
+      color: inherit;
+      font-size: 14px;
+    }
+
+    .auth-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-block { width: 100%; }
+
+    .captcha-box {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d6c7b7;
+      background: #faf6f0;
+    }
+
+    .captcha-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6b4e3d;
+    }
+
+    .captcha-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .captcha-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid #d6c7b7;
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 14px;
+    }
+
+    .captcha-refresh {
+      padding: 9px 12px;
+      border: 1px solid #d6c7b7;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #7c3f1d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      width: 100%;
+      padding-right: 65px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: #7c3f1d;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .message.is-error { color: #b42318; }
+    .message.is-success { color: #15803d; }
+    .muted { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-art { min-height: 220px; }
+    }
+
+    @media (max-width: 640px) {
+      .auth-art .oi-logo-mark {
+        width: 210px;
+        height: 210px;
+      }
+      .brand { font-size: 1.35rem; }
+      .auth-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+<?
+  var safeBaseUrl = "";
+  var safeHomeUrl = "./index.html";
+  var rawLogo = "";
+  var customLogoUrl = "";
+  var storeTitle = "Oi Cake & Bakery";
+
+  if (typeof appUrl !== "undefined" && appUrl) {
+    safeBaseUrl = String(appUrl).trim().replace(/^["']+|["']+$/g, "");
+  }
+  if (typeof homeUrl !== "undefined" && homeUrl) {
+    safeHomeUrl = String(homeUrl).trim().replace(/^["']+|["']+$/g, "");
+  } else if (safeBaseUrl) {
+    safeHomeUrl = safeBaseUrl + (safeBaseUrl.indexOf("?") === -1 ? "?page=Home" : "&page=Home");
+  }
+  if (typeof logoUrl !== "undefined" && logoUrl) {
+    rawLogo = String(logoUrl).trim().replace(/^["']+|["']+$/g, "");
+    var driveMatch = rawLogo.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    customLogoUrl = driveMatch && driveMatch[1] ? "https://lh3.googleusercontent.com/d/" + driveMatch[1] : rawLogo;
+  }
+  if (typeof storeName !== "undefined" && storeName) {
+    storeTitle = String(storeName).trim().replace(/^["']+|["']+$/g, "");
+  }
+?>
+
+<div class="auth-wrap">
+  <section class="auth-art">
+    <div class="auth-art-logo">
+      <? if (typeof include === "function") { ?>
+        <?!= include('BrandLogo'); ?>
+      <? } else { ?>
+        <img class="oi-logo-mark" src="./brandlogo.html" alt="Logo Oi Cake & Bakery" onerror="this.style.display='none'">
+      <? } ?>
+    </div>
+
+    <div>
+      <div class="eyebrow" style="color:#f3bd9e">
+        Freshly baked, every day
+      </div>
+
+      <h1>
+        Good bread.<br>
+        Good days.
+      </h1>
+
+      <p>
+        Kelola kas masuk, kas keluar, stok bahan, HPP, dan laporan toko Anda dengan cara yang lebih sederhana,
+        rapi, dan terstruktur.
+      </p>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="back-home-wrap">
+        <a
+          id="backToHomeBtn"
+          class="btn-back-home"
+          href="./index.html"
+          target="_top">
+          ← Back to Home
+        </a>
+      </div>
+
+      <div class="brand">
+        <? if (customLogoUrl) { ?>
+          <div class="brand-mark" id="loginBrandMark">
+            <img
+              src="<?= customLogoUrl ?>"
+              alt="<?= storeTitle ?>"
+              class="brand-logo-img"
+              loading="eager"
+              decoding="sync"
+              referrerpolicy="no-referrer"
+              onerror="this.parentElement.style.display='none';">
+          </div>
+        <? } ?>
+
+        <div class="brand-name"><?= storeTitle ?></div>
+      </div>
+
+      <div class="eyebrow">
+        Finance &amp; Kas Harian
+      </div>
+
+      <h2 id="authTitle">Selamat Datang</h2>
+
+      <p class="sub" id="authSub">
+        Silakan masuk untuk melanjutkan ke halaman Home, Kas, Stock, HPP, dan Report.
+      </p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Tab Sign In dan Sign Up">
+        <button type="button" class="auth-tab is-active" id="tabSignIn" role="tab" aria-selected="true" onclick="switchAuthTab('signin')">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Tab Sign In -->
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" placeholder="Masukkan username" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+            <button type="button" class="toggle-pass-btn" id="togglePassBtn" onclick="togglePasswordVisibility('password', 'togglePassBtn')">Lihat</button>
+          </div>
+        </div>
+
+        <button class="btn btn-block" id="loginBtn" type="submit">Masuk ke aplikasi →</button>
+        <div class="message" id="loginMessage" role="status" aria-live="polite"></div>
+      </form>
+
+      <!-- Tab Sign Up -->
+      <form id="signUpForm" onsubmit="handleSignUp(event)" style="display:none;" novalidate>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" name="regEmail" type="email" autocomplete="email" placeholder="nama@oicake.id" required>
+        </div>
+
+        <div class="auth-grid-2">
+          <div class="field">
+            <label for="regWa">No. WA</label>
+            <input id="regWa" name="regWa" type="tel" inputmode="tel" placeholder="081234567890" required>
+          </div>
+          <div class="field">
+            <label for="regName">Nama</label>
+            <input id="regName" name="regName" type="text" autocomplete="name" placeholder="Nama lengkap" required>
+          </div>
+        </div>
+
+        <div class="auth-grid-2">
+          <div class="field">
+            <label for="regRole">Role</label>
+            <select id="regRole" name="regRole" required>
+              <option value="Admin">Admin</option>
+              <option value="Spv">Spv</option>
+              <option value="Cashier">Cashier</option>
+              <option value="Staff" selected>Staff</option>
+              <option value="Customer">Customer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <div class="password-wrap">
+              <input id="regPassword" name="regPassword" type="password" autocomplete="new-password" placeholder="Min. 6 karakter" required>
+              <button type="button" class="toggle-pass-btn" id="toggleRegPassBtn" onclick="togglePasswordVisibility('regPassword', 'toggleRegPassBtn')">Lihat</button>
+            </div>
+          </div>
+        </div>
+
+        <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" style="display:none;">
+
+        <div class="captcha-box">
+          <div class="captcha-head">
+            <label for="captchaAnswer" style="margin:0;cursor:pointer;">Saya bukan robot</label>
+            <span id="captchaQuestion">3 + 4 = ?</span>
+          </div>
+          <div class="captcha-row">
+            <input id="captchaAnswer" name="captchaAnswer" type="number" inputmode="numeric" placeholder="Masukkan hasil hitung" required>
+            <button type="button" class="captcha-refresh" id="btnRefreshCaptcha" onclick="generateCaptcha()">↻</button>
+          </div>
+        </div>
+
+        <button class="btn btn-block" id="signUpBtn" type="submit">Daftar akun →</button>
+        <div class="message" id="signUpMessage" role="status" aria-live="polite"></div>
+      </form>
+
+      <p class="muted" style="font-size:11px;margin-top:36px">
+        © 2026 <?= storeTitle ?> · Internal Access
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+const SERVER_APP_URL = (typeof google !== "undefined" && google && google.script) ? "" : "";
+const SERVER_HOME_URL = "./index.html";
+let loginTimeoutId = null;
+let isSigningUp = false;
+let currentCaptcha = { expected: 7, challengeId: "" };
+
+function getScriptRunner_() {
+  return (typeof google !== "undefined" && google && google.script && google.script.run)
+    ? google.script.run
+    : null;
+}
+
+function clearLoginTimer_() {
+  if (loginTimeoutId) {
+    clearTimeout(loginTimeoutId);
+    loginTimeoutId = null;
+  }
+}
+
+function setMessageById(id, text, type) {
+  const msg = document.getElementById(id);
+  if (!msg) return;
+  msg.textContent = text || "";
+  msg.classList.remove("is-error", "is-success");
+  if (type === "error") msg.classList.add("is-error");
+  else if (type === "success") msg.classList.add("is-success");
+}
+
+function setLoginMessage(text, type) {
+  setMessageById("loginMessage", text, type);
+}
+
+function resetLoginButton() {
+  clearLoginTimer_();
+  const btn = document.getElementById("loginBtn");
+  if (!btn) return;
+  btn.disabled = false;
+  btn.textContent = "Masuk ke aplikasi →";
+}
+
+function resetSignUpButton() {
+  isSigningUp = false;
+  const btn = document.getElementById("signUpBtn");
+  if (!btn) return;
+  btn.disabled = false;
+  btn.textContent = "Daftar akun →";
+}
+
+function generateCaptcha() {
+  const a = Math.floor(Math.random() * 8) + 2;
+  const b = Math.floor(Math.random() * 8) + 1;
+  const useSub = Math.random() > 0.65 && a > b;
+  currentCaptcha = { expected: useSub ? a - b : a + b, challengeId: "cap_" + Date.now() };
+  const q = document.getElementById("captchaQuestion");
+  const ans = document.getElementById("captchaAnswer");
+  if (q) q.textContent = `${a} ${useSub ? "-" : "+"} ${b} = ?`;
+  if (ans) ans.value = "";
+}
+
+function switchAuthTab(tab) {
+  const isUp = tab === "signup";
+  document.getElementById("tabSignIn")?.classList.toggle("is-active", !isUp);
+  document.getElementById("tabSignUp")?.classList.toggle("is-active", isUp);
+  const formIn = document.getElementById("loginForm");
+  const formUp = document.getElementById("signUpForm");
+  if (formIn) formIn.style.display = isUp ? "none" : "block";
+  if (formUp) formUp.style.display = isUp ? "block" : "none";
+  const title = document.getElementById("authTitle");
+  const sub = document.getElementById("authSub");
+  if (title) title.textContent = isUp ? "Daftar Akun Baru" : "Selamat Datang";
+  if (sub) {
+    sub.textContent = isUp
+      ? "Lengkapi Email, No. WA, Nama, Role, dan Password untuk mengajukan akses."
+      : "Silakan masuk untuk melanjutkan ke halaman Home, Kas, Stock, HPP, dan Report.";
+  }
+  setLoginMessage("", "");
+  setMessageById("signUpMessage", "", "");
+  if (isUp) generateCaptcha();
+}
+
+function normalizeWaNumber_(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  else if (digits.startsWith("8")) digits = "62" + digits;
+  return digits;
+}
+
+function togglePasswordVisibility(inputId, btnId) {
+  const input = document.getElementById(inputId || "password");
+  const toggleBtn = document.getElementById(btnId || "togglePassBtn");
+  if (!input || !toggleBtn) return;
+  const isHidden = input.type === "password";
+  input.type = isHidden ? "text" : "password";
+  toggleBtn.textContent = isHidden ? "Sembunyi" : "Lihat";
+}
+
+function sanitizePageName(pageName) {
+  const cleaned = String(pageName || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  return cleaned || "Home";
+}
+
+function extractExecBaseUrl(candidate) {
+  const s = String(candidate || "").trim().replace(/^["']+|["']+$/g, "").replace(/%22/gi, "");
+  const m = s.match(/(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i);
+  return m && m[1] ? m[1] : "";
+}
+
+function sanitizeExecPageUrl(raw, pageName) {
+  const safePage = sanitizePageName(pageName);
+  const directBase = extractExecBaseUrl(raw);
+  if (directBase) return directBase + "?page=" + encodeURIComponent(safePage);
+  const envBase = extractExecBaseUrl(window.location.href + " " + document.referrer);
+  if (envBase) return envBase + "?page=" + encodeURIComponent(safePage);
+  return "./index.html";
+}
+
+function navigateTop(url) {
+  if (!url) return;
+  try {
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = url;
+      return;
+    }
+  } catch (err) {}
+  window.location.href = url;
+}
+
+function initBackToHome() {
+  const btn = document.getElementById("backToHomeBtn");
+  if (!btn) return;
+  btn.addEventListener("click", function (ev) {
+    ev.preventDefault();
+    navigateTop("./index.html");
+  });
+}
+
+function redirectAfterLogin(nextPage) {
+  const cleanPage = sanitizePageName(nextPage || "Home");
+  const target = sanitizeExecPageUrl(SERVER_APP_URL, cleanPage);
+  navigateTop(target);
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById("loginBtn");
+  const usernameEl = document.getElementById("username");
+  const passwordEl = document.getElementById("password");
+  const username = usernameEl ? usernameEl.value.trim() : "";
+  const password = passwordEl ? passwordEl.value : "";
+
+  if (!username || !password) {
+    setLoginMessage("Username dan password wajib diisi.", "error");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Memeriksa...";
+  setLoginMessage("", "");
+  clearLoginTimer_();
+
+  loginTimeoutId = setTimeout(function () {
+    setLoginMessage("Respons server terlalu lama. Periksa koneksi atau coba lagi.", "error");
+    resetLoginButton();
+  }, 15000);
+
+  const runner = getScriptRunner_();
+  if (!runner || typeof runner.login !== "function") {
+    setLoginMessage("Mode statis GitHub Pages: hubungkan ke URL Web App Google Apps Script untuk autentikasi.", "error");
+    resetLoginButton();
+    return;
+  }
+
+  runner
+    .withSuccessHandler(function (res) {
+      clearLoginTimer_();
+      if (!res || !res.success) {
+        setLoginMessage((res && res.message) || "Login gagal.", "error");
+        resetLoginButton();
+        return;
+      }
+      setLoginMessage("Login berhasil, mengalihkan halaman...", "success");
+      redirectAfterLogin(res.redirect || "Home");
+    })
+    .withFailureHandler(function (err) {
+      setLoginMessage((err && err.message) || "Terjadi kesalahan saat login.", "error");
+      resetLoginButton();
+    })
+    .login(username, password);
+}
+
+function handleSignUp(e) {
+  e.preventDefault();
+  if (isSigningUp) return;
+
+  const hpEl = document.getElementById("hpWebsite");
+  if (hpEl && hpEl.value.trim() !== "") {
+    setMessageById("signUpMessage", "Aktivitas otomatis terdeteksi.", "error");
+    return;
+  }
+
+  const email = document.getElementById("regEmail")?.value.trim().toLowerCase() || "";
+  const wa = normalizeWaNumber_(document.getElementById("regWa")?.value || "");
+  const name = document.getElementById("regName")?.value.trim() || "";
+  const role = document.getElementById("regRole")?.value || "Staff";
+  const password = document.getElementById("regPassword")?.value || "";
+  const ans = Number(document.getElementById("captchaAnswer")?.value);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    setMessageById("signUpMessage", "Masukkan Email yang valid.", "error");
+    return;
+  }
+  if (!wa || wa.length < 10) {
+    setMessageById("signUpMessage", "Masukkan No. WA yang valid.", "error");
+    return;
+  }
+  if (!name) {
+    setMessageById("signUpMessage", "Nama wajib diisi.", "error");
+    return;
+  }
+  if (!password || password.length < 6) {
+    setMessageById("signUpMessage", "Password minimal 6 karakter.", "error");
+    return;
+  }
+  if (!Number.isFinite(ans) || ans !== currentCaptcha.expected) {
+    generateCaptcha();
+    setMessageById("signUpMessage", "Verifikasi 'Saya bukan robot' belum tepat.", "error");
+    return;
+  }
+
+  const runner = getScriptRunner_();
+  if (!runner || typeof runner.requestAccess !== "function") {
+    setMessageById("signUpMessage", "Mode statis GitHub Pages: fungsi requestAccess memerlukan backend Apps Script.", "error");
+    return;
+  }
+
+  isSigningUp = true;
+  const btn = document.getElementById("signUpBtn");
+  btn.disabled = true;
+  btn.textContent = "Mendaftarkan...";
+
+  runner
+    .withSuccessHandler(function (res) {
+      resetSignUpButton();
+      generateCaptcha();
+      if (!res || (res.ok === false && res.success !== true)) {
+        setMessageById("signUpMessage", (res && res.message) || "Pendaftaran gagal.", "error");
+        return;
+      }
+      document.getElementById("signUpForm")?.reset();
+      setMessageById("signUpMessage", res.message || "Pendaftaran terkirim.", "success");
+    })
+    .withFailureHandler(function (err) {
+      resetSignUpButton();
+      generateCaptcha();
+      setMessageById("signUpMessage", (err && err.message) || "Gagal mengirim pendaftaran.", "error");
+    })
+    .requestAccess({
+      email, username: email, wa, whatsapp: wa, nama: name, name,
+      role, password, outlet_id: "oicake", status: "pending",
+      captchaChallenge: currentCaptcha.challengeId, captchaAnswer: ans
+    });
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+  initBackToHome();
+  generateCaptcha();
+});
+</script>
+</body>
+</html>
