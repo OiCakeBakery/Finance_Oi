@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f0906">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finance_Oi">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <base target="_top">
+  <? if (typeof include === "function") { ?>
+    <?!= include('Styles'); ?>
+  <? } ?>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .side-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      margin-bottom: 1lh;
+    }
+
+    .mobile-head .brand {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .side-brand .oi-logo-mark,
+    .mobile-head .oi-logo-mark {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #4f0906;
+      border: 2.5px solid #e2d5c7;
+      box-shadow: 0 6px 16px rgba(42, 12, 10, 0.22);
+    }
+
+    .mobile-head .oi-logo-mark {
+      width: 44px;
+      height: 44px;
+      border-width: 2px;
+      box-shadow: 0 4px 10px rgba(42, 12, 10, 0.18);
+    }
+
+    .side-brand .oi-logo-mark svg,
+    .mobile-head .oi-logo-mark svg,
+    .side-brand .oi-logo-mark img,
+    .mobile-head .oi-logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .side-brand .brand-name,
+    .mobile-head .brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(15px, 1.3vw, 20px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .side-label {
+      font-size: clamp(10px, 0.72vw, 11.5px);
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      margin-top: 0;
+    }
+
+    .sidebar .nav a,
+    .mobile-nav a {
+      font-size: clamp(12.5px, 0.95vw, 14.5px);
+      line-height: 1.25;
+    }
+
+    .sidebar .nav a .nav-icon {
+      font-size: clamp(13px, 1vw, 15px);
+      flex-shrink: 0;
+    }
+
+    .sidebar .side-bottom {
+      font-size: clamp(11px, 0.82vw, 12.5px);
+      line-height: 1.4;
+    }
+
+    .topbar h1 {
+      font-size: clamp(22px, 2.2vw, 32px);
+      line-height: 1.15;
+    }
+
+    .topbar p {
+      font-size: clamp(12.5px, 0.95vw, 14px);
+    }
+
+    .stat-value {
+      font-size: clamp(20px, 1.85vw, 28px) !important;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(79, 9, 6, 0.18);
+      background: #fff;
+      color: #3a1d1a;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      background: #f8f1eb;
+    }
+
+    .pill-btn.active {
+      background: #4f0906;
+      color: #fff;
+      border-color: #4f0906;
+    }
+
+    .stats-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .trend-bar-track {
+      width: 100%;
+      height: 7px;
+      background: #efe6de;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .trend-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f0906, #a8422b);
+      border-radius: 999px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .badge-online {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .badge-offline {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-status {
+      background: #f3ece6;
+      color: #4f0906;
+    }
+
+    .badge-paid {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .badge-cancel {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sub-metric {
+      font-size: 11.5px;
+      color: #6b5b52;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    #btnInstallPwa[hidden] { display: none; }
+
+    @media (max-width: 1100px) {
+      .stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-grid, .split-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .mobile-head .oi-logo-mark { width: 40px; height: 40px; }
+      .mobile-head .brand-name { font-size: 15px; }
+      .stats-4 { grid-template-columns: 1fr; }
+      .chart-box { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+<div class="mobile-head">
+  <a href="#" class="brand" onclick="goPage('Dashboard');return false;">
+    <? if (typeof include === "function") { ?>
+      <?!= include('BrandLogo'); ?>
+    <? } else { ?>
+      <span class="oi-logo-mark"><img src="./icons/icon-192.png" alt="Logo" onerror="this.style.display='none'"></span>
+    <? } ?>
+    <span class="brand-name">Oi Cake &amp; Bakery</span>
+  </a>
+  <div style="display:flex;gap:6px;">
+    <button class="btn btn-small" id="btnInstallPwaMobile" type="button" hidden>Install</button>
+    <button class="btn btn-small" type="button" onclick="doLogout()">Keluar</button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <a href="#" onclick="goPage('Dashboard');return false;" aria-label="Oi Cake & Bakery Dashboard" style="text-decoration:none;display:inline-flex;">
+        <? if (typeof include === "function") { ?>
+          <?!= include('BrandLogo'); ?>
+        <? } else { ?>
+          <span class="oi-logo-mark"><img src="./icons/icon-192.png" alt="Logo" onerror="this.style.display='none'"></span>
+        <? } ?>
+      </a>
+      <div class="brand-name">Oi Cake &amp; Bakery</div>
+    </div>
+
+    <div class="side-label">MENU UTAMA</div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-bottom">
+      Bakery POS<br>
+      <span style="color:#8f8073">Freshly baked, every day.</span>
+      <button class="sidebar-logout" type="button" onclick="doLogout()">
+        <span aria-hidden="true">↪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Overview &amp; Analytics</div>
+        <h1>Dashboard</h1>
+        <p id="dashboardSubtitle">Selamat datang kembali. Ringkasan penjualan harian, tren roti, pelanggan, dan kanal order.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-small" id="btnInstallPwa" type="button" hidden>Install App</button>
+        <button class="btn btn-small" type="button" onclick="refreshAllDashboard(true)">↻ Refresh</button>
+        <button class="btn btn-small" type="button" onclick="goPage('HPP')">🧮 Kalkulator HPP</button>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">U</div>
+          <span><b id="userName">User</b><br><small class="muted" id="userRole">Role</small></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar-row">
+      <div class="filter-pills" role="group" aria-label="Filter rentang hari">
+        <button class="pill-btn active" type="button" data-days="7" onclick="setPeriodDays(7)">7 Hari Terakhir</button>
+        <button class="pill-btn" type="button" data-days="14" onclick="setPeriodDays(14)">14 Hari</button>
+        <button class="pill-btn" type="button" data-days="30" onclick="setPeriodDays(30)">30 Hari</button>
+      </div>
+      <div class="muted" id="lastSyncLabel" style="font-size:12px;">Memuat analitik...</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-top">Penjualan Hari Ini <span class="stat-icon">▥</span></div>
+        <div class="stat-value" id="todaySales" style="font-size:25px">—</div>
+        <div class="stat-note" id="todaySalesMeta">0 transaksi hari ini</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">Online Hari Ini <span class="stat-icon">🌐</span></div>
+        <div class="stat-value" id="todayOnlineSales" style="font-size:25px">—</div>
+        <div class="stat-note" id="todayOnlineMeta">Order online &amp; delivery/pickup</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">Offline Hari Ini <span class="stat-icon">🏪</span></div>
+        <div class="stat-value" id="todayOfflineSales" style="font-size:25px">—</div>
+        <div class="stat-note" id="todayOfflineMeta">Kasir POS &amp; walk-in toko</div>
+      </div>
+    </div>
+
+    <div class="stats-4">
+      <div class="stat-card">
+        <div class="stat-top">Total Produk <span class="stat-icon">▣</span></div>
+        <div class="stat-value" id="productCount">—</div>
+        <div class="stat-note" id="categoryNote">0 kategori aktif</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">Order Aktif / Pending <span class="stat-icon">⏳</span></div>
+        <div class="stat-value" id="pendingOrdersCount">—</div>
+        <div class="stat-note">Menunggu bayar / proses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">Stok Perlu Dicek <span class="stat-icon">⚑</span></div>
+        <div class="stat-value" id="lowStockCount">—</div>
+        <div class="stat-note" id="lowStockNames">Produk &le; stok minimum</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">Total Periode <span class="stat-icon">📈</span></div>
+        <div class="stat-value" id="periodTotalSales">—</div>
+        <div class="stat-note" id="periodChannelSplit">Online — • Offline —</div>
+      </div>
+    </div>
+
+    <section class="chart-grid">
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Daily Revenue</div>
+            <h3>Grafik Perolehan Harian</h3>
+          </div>
+          <span class="badge-pill badge-status" id="dailyChartBadge">7 Hari</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="dailyRevenueChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Online vs Offline</div>
+            <h3>Pendapatan Harian Online &amp; Offline</h3>
+          </div>
+          <span class="badge-pill badge-online" id="channelChartBadge">Per Hari</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="dailyChannelChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Best Sellers &amp; Trend</div>
+            <h3>Jenis Roti / Produk Trend</h3>
+          </div>
+          <button class="btn btn-small" type="button" onclick="goPage('Product')">Katalog →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jenis Roti / Produk</th>
+                <th>Terjual</th>
+                <th>Omzet</th>
+              </tr>
+            </thead>
+            <tbody id="trendingBreadBody">
+              <tr><td colspan="4" class="loading">Memuat tren roti...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:0;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Loyal Buyers</div>
+            <h3>Customer Sering Order</h3>
+          </div>
+          <button class="btn btn-small" type="button" onclick="goPage('DataGabungan')">Data Order →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pelanggan</th>
+                <th>Order</th>
+                <th>Total Belanja</th>
+              </tr>
+            </thead>
+            <tbody id="topCustomersBody">
+              <tr><td colspan="4" class="loading">Memuat data pelanggan...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Detailed Transactions</div>
+          <h3>Informasi Detail Transaksi Terbaru</h3>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-small" type="button" onclick="goPage('DataGabungan')">Semua Data →</button>
+          <button class="btn btn-small" type="button" onclick="goPage('Report')">Laporan →</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tanggal</th>
+              <th>Pelanggan</th>
+              <th>Kanal</th>
+              <th>Item Roti</th>
+              <th>Status</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="detailTxBody">
+            <tr><td colspan="7" class="loading">Memuat detail transaksi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Catalog</div>
+          <h3>Produk terbaru</h3>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-small" type="button" onclick="goPage('HPP')">Hitung HPP →</button>
+          <button class="btn btn-small" type="button" onclick="goPage('Product')">Kelola produk →</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama produk</th>
+              <th>ID Produk</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+            </tr>
+          </thead>
+          <tbody id="latestBody">
+            <tr><td colspan="4" class="loading">Memuat data produk...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_URL = (typeof appUrl !== "undefined" && appUrl) ? "<?= appUrl ?>" : "";
+const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
+
+let selectedDays = 7;
+let cachedDashData = null;
+let cachedCombinedRows = null;
+let cachedProducts = [];
+let dailyRevenueChartInstance = null;
+let dailyChannelChartInstance = null;
+
+function hasGasRunner_() {
+  return typeof google !== "undefined" && google && google.script && google.script.run;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function goPage(page) {
+  const cleanPage = String(page || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!cleanPage) return;
+  const base = (typeof APP_URL === "string" && APP_URL.indexOf("http") === 0)
+    ? APP_URL.split("?")[0]
+    : EXEC_URL;
+  const targetUrl = base + "?page=" + encodeURIComponent(cleanPage);
+  try {
+    window.top.location.href = targetUrl;
+  } catch (e) {
+    window.location.href = targetUrl;
+  }
+}
+
+function doLogout() {
+  if (!hasGasRunner_()) {
+    window.location.href = "./login-Oi.html";
+    return;
+  }
+  google.script.run.withSuccessHandler(() =>
+    google.script.run.withSuccessHandler(url => {
+      try { window.top.location.href = url; } catch (e) { window.location.href = url; }
+    }).getAppUrl()
+  ).logout();
+}
+
+function buildNav(menu) {
+  const icons = {
+    Dashboard: '⌂', Product: '▣', Stock: '▤', Sales: '▥',
+    HPP: '🧮', Report: '▧', DataOrderOnline: '▧', DataGabungan: '☷', User: '♙'
+  };
+  const baseMenu = Array.isArray(menu) && menu.length
+    ? menu.slice()
+    : ['Dashboard', 'Product', 'Stock', 'Sales', 'Report', 'DataOrderOnline', 'User'];
+  if (!baseMenu.some(m => String(m).toLowerCase() === 'hpp')) baseMenu.push('HPP');
+
+  const navHtml = baseMenu.map(m => `
+    <a href="#" onclick="goPage('${esc(m)}');return false;" class="${m === 'Dashboard' ? 'active' : ''}">
+      <span class="nav-icon">${icons[m] || '•'}</span> ${esc(m)}
+    </a>
+  `).join('');
+
+  const sideNav = document.getElementById('sideNav');
+  const mobileNav = document.getElementById('mobileNav');
+  if (sideNav) sideNav.innerHTML = navHtml;
+  if (mobileNav) mobileNav.innerHTML = navHtml;
+}
+
+function parseMoneyVal(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  const s = String(v ?? '').trim();
+  if (!s || s === '-') return 0;
+  const n = Number(s.replace(/[^0-9-]/g, ''));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseOrderDateObj(raw) {
+  if (!raw) return null;
+  if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+  const str = String(raw).trim();
+  if (!str) return null;
+  const dmy = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (dmy) {
+    const dt = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]), Number(dmy[4] || 0), Number(dmy[5] || 0), Number(dmy[6] || 0));
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  const iso = new Date(str);
+  return isNaN(iso.getTime()) ? null : iso;
+}
+
+function toDayKey(dt) {
+  if (!dt) return '';
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function formatShortDayLabel(dayKey) {
+  const parts = String(dayKey || '').split('-');
+  if (parts.length !== 3) return dayKey;
+  const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  return isNaN(dt.getTime()) ? dayKey : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+}
+
+function detectOrderChannel(row) {
+  const id = String(row.OrderID || row.orderID || row.id || '').trim().toUpperCase();
+  const src = String(row._source || row.source || '').trim().toLowerCase();
+  const deliv = String(row.DeliveryType || row.deliveryType || '').trim().toLowerCase();
+  if (src === 'sales' || src === 'pos' || id.startsWith('INV')) return 'Offline';
+  if (src === 'order' || id.startsWith('ORD') || ['online', 'delivery', 'pickup', 'gofood', 'grabfood', 'shopeefood', 'whatsapp', 'wa'].some(k => deliv.includes(k))) return 'Online';
+  return 'Offline';
+}
+
+function extractItemsFromRow(row, productLookup) {
+  const results = [];
+  if (Array.isArray(row.Items) && row.Items.length) {
+    row.Items.forEach(it => {
+      const pid = String(it.productID || it.ProductID || '').trim();
+      const qty = Math.max(0, Number(it.qty ?? it.Qty ?? 0) || 0);
+      if (qty <= 0) return;
+      const meta = productLookup[pid.toLowerCase()] || {};
+      const name = String(it.productName || it.ProductName || meta.productName || pid || 'Produk').trim();
+      const lineTotal = parseMoneyVal(it.lineTotal ?? it.LineTotal) || ((parseMoneyVal(it.price ?? it.Price) || meta.price || 0) * qty);
+      results.push({ productID: pid, productName: name, category: meta.category || 'Roti & Kue', qty, revenue: lineTotal });
+    });
+    return results;
+  }
+  const rawItemText = String(row.Item || row.item || '').trim();
+  if (!rawItemText || rawItemText === '-') return results;
+  const totalRowVal = parseMoneyVal(row.Total ?? row.total);
+  const parsedParts = rawItemText.split(',').map(s => s.trim()).filter(Boolean).map(part => {
+    const m = part.match(/^(.+?)\s*\((\d+)\s*x\)$/i);
+    return m ? { name: m[1].trim(), qty: Math.max(1, Number(m[2]) || 1) } : { name: part, qty: 1 };
+  });
+  const sumQty = parsedParts.reduce((acc, x) => acc + x.qty, 0) || 1;
+  parsedParts.forEach(p => {
+    const metaByName = productLookup[p.name.toLowerCase()] || {};
+    const estRevenue = metaByName.price ? metaByName.price * p.qty : Math.round((totalRowVal * p.qty) / sumQty);
+    results.push({ productID: metaByName.productID || '', productName: metaByName.productName || p.name, category: metaByName.category || 'Roti & Kue', qty: p.qty, revenue: estRevenue });
+  });
+  return results;
+}
+
+function buildDayKeysRange(days) {
+  const keys = [];
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    keys.push(toDayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+  }
+  return keys;
+}
+
+function computeAnalytics(days, dashData, combinedRows, productsList) {
+  const dayKeys = buildDayKeysRange(days);
+  const allowedDaySet = new Set(dayKeys);
+  const todayKey = toDayKey(new Date());
+  const productLookup = {};
+  (productsList || []).forEach(p => {
+    const info = { productID: p.productID || '', productName: p.productName || '', category: p.category || 'Roti & Kue', price: parseMoneyVal(p.price) };
+    if (p.productID) productLookup[String(p.productID).trim().toLowerCase()] = info;
+    if (p.productName) productLookup[String(p.productName).trim().toLowerCase()] = info;
+  });
+
+  const dailyMap = {};
+  dayKeys.forEach(k => {
+    dailyMap[k] = { dayKey: k, label: formatShortDayLabel(k), totalRevenue: 0, onlineRevenue: 0, offlineRevenue: 0, txCount: 0, onlineCount: 0, offlineCount: 0 };
+  });
+
+  const breadMap = {};
+  const customerMap = {};
+  const detailRows = [];
+  let todayTotal = 0, todayOnline = 0, todayOffline = 0, todayTx = 0, todayOnlineTx = 0, todayOfflineTx = 0;
+  let periodTotal = 0, periodOnline = 0, periodOffline = 0, pendingCount = 0;
+
+  const rows = Array.isArray(combinedRows) ? combinedRows : [];
+  rows.forEach(r => {
+    const statusNorm = String(r.Status || r.status || 'Pending').trim();
+    const isCancelled = statusNorm.toLowerCase() === 'cancel';
+    if (!isCancelled && ['pending', 'bayar'].includes(statusNorm.toLowerCase())) pendingCount += 1;
+    const dt = parseOrderDateObj(r.Date || r.date);
+    const dKey = dt ? toDayKey(dt) : '';
+    const channel = detectOrderChannel(r);
+    const amount = isCancelled ? 0 : parseMoneyVal(r.Total ?? r.total);
+
+    if (!isCancelled && dKey === todayKey) {
+      todayTotal += amount; todayTx += 1;
+      if (channel === 'Online') { todayOnline += amount; todayOnlineTx += 1; } else { todayOffline += amount; todayOfflineTx += 1; }
+    }
+    if (!isCancelled && dKey && allowedDaySet.has(dKey)) {
+      dailyMap[dKey].totalRevenue += amount; dailyMap[dKey].txCount += 1; periodTotal += amount;
+      if (channel === 'Online') { dailyMap[dKey].onlineRevenue += amount; dailyMap[dKey].onlineCount += 1; periodOnline += amount; }
+      else { dailyMap[dKey].offlineRevenue += amount; dailyMap[dKey].offlineCount += 1; periodOffline += amount; }
+
+      extractItemsFromRow(r, productLookup).forEach(it => {
+        const key = (it.productID || it.productName).toLowerCase();
+        if (!key) return;
+        if (!breadMap[key]) breadMap[key] = { productName: it.productName, category: it.category, qty: 0, revenue: 0 };
+        breadMap[key].qty += it.qty; breadMap[key].revenue += it.revenue;
+      });
+
+      const rawCust = String(r.CustomerName || r.customerName || '').trim();
+      const phone = String(r.CustomerPhone || r.customerPhone || '').trim();
+      if (rawCust && !['walk-in customer', 'kasir pos', '-', 'guest', 'umum'].includes(rawCust.toLowerCase())) {
+        const custKey = `${rawCust.toLowerCase()}__${phone}`;
+        if (!customerMap[custKey]) customerMap[custKey] = { name: rawCust, phone: phone && phone !== '-' ? phone : '', orderCount: 0, totalSpend: 0, lastChannel: channel };
+        customerMap[custKey].orderCount += 1; customerMap[custKey].totalSpend += amount; customerMap[custKey].lastChannel = channel;
+      }
+    }
+
+    detailRows.push({
+      id: String(r.OrderID || r.orderID || r.saleID || '-').trim(),
+      date: String(r.Date || r.date || '-').trim(),
+      customer: String(r.CustomerName || r.customerName || 'Kasir POS').trim(),
+      phone: String(r.CustomerPhone || r.customerPhone || '').trim(),
+      channel, items: String(r.Item || r.item || '-').trim(), status: statusNorm, total: amount, isCancelled
+    });
+  });
+
+  return {
+    daySeries: dayKeys.map(k => dailyMap[k]),
+    todayTotal, todayOnline, todayOffline, todayTx, todayOnlineTx, todayOfflineTx,
+    periodTotal, periodOnline, periodOffline, pendingCount,
+    trendingBread: Object.values(breadMap).sort((a, b) => (b.qty - a.qty) || (b.revenue - a.revenue)).slice(0, 8),
+    topCustomers: Object.values(customerMap).sort((a, b) => (b.orderCount - a.orderCount) || (b.totalSpend - a.totalSpend)).slice(0, 8),
+    detailRows: detailRows.slice(0, 15)
+  };
+}
+
+function renderCharts(daySeries, days) {
+  const labels = daySeries.map(d => d.label);
+  const dailyBadge = document.getElementById('dailyChartBadge');
+  const channelBadge = document.getElementById('channelChartBadge');
+  if (dailyBadge) dailyBadge.textContent = `${days} Hari`;
+  if (channelBadge) channelBadge.textContent = `Online vs Offline (${days}h)`;
+
+  const revCanvas = document.getElementById('dailyRevenueChart');
+  if (revCanvas && typeof Chart !== 'undefined') {
+    if (dailyRevenueChartInstance) dailyRevenueChartInstance.destroy();
+    dailyRevenueChartInstance = new Chart(revCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Perolehan Harian (Rp)', data: daySeries.map(d => d.totalRevenue), backgroundColor: 'rgba(79, 9, 6, 0.82)', borderColor: '#4f0906', borderWidth: 1, borderRadius: 6, yAxisID: 'y' },
+          { label: 'Jumlah Transaksi', data: daySeries.map(d => d.txCount), type: 'line', borderColor: '#d97706', backgroundColor: '#d97706', borderWidth: 2.5, tension: 0.3, pointRadius: 3.5, yAxisID: 'y1' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } } } }
+    });
+  }
+
+  const chCanvas = document.getElementById('dailyChannelChart');
+  if (chCanvas && typeof Chart !== 'undefined') {
+    if (dailyChannelChartInstance) dailyChannelChartInstance.destroy();
+    dailyChannelChartInstance = new Chart(chCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Online (Rp)', data: daySeries.map(d => d.onlineRevenue), backgroundColor: 'rgba(19, 115, 51, 0.82)', borderColor: '#137333', borderWidth: 1, borderRadius: 6 },
+          { label: 'Offline / POS (Rp)', data: daySeries.map(d => d.offlineRevenue), backgroundColor: 'rgba(180, 83, 9, 0.82)', borderColor: '#b45309', borderWidth: 1, borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true } } }
+    });
+  }
+}
+
+function renderTrendingBread(list) {
+  const body = document.getElementById('trendingBreadBody');
+  if (!body) return;
+  if (!list.length) { body.innerHTML = '<tr><td colspan="4" class="empty">Belum ada data penjualan roti pada periode ini.</td></tr>'; return; }
+  const maxQty = Math.max(...list.map(x => x.qty), 1);
+  body.innerHTML = list.map((item, idx) => `
+    <tr>
+      <td><b>${idx + 1}</b></td>
+      <td><b>${esc(item.productName)}</b><div class="sub-metric">${esc(item.category)}</div><div class="trend-bar-track"><div class="trend-bar-fill" style="width:${Math.min(100, Math.round((item.qty / maxQty) * 100))}%"></div></div></td>
+      <td><b>${item.qty}</b> <span class="muted">pcs</span></td>
+      <td><b>${money(item.revenue)}</b></td>
+    </tr>
+  `).join('');
+}
+
+function renderTopCustomers(list) {
+  const body = document.getElementById('topCustomersBody');
+  if (!body) return;
+  if (!list.length) { body.innerHTML = '<tr><td colspan="4" class="empty">Belum ada data pelanggan order pada periode ini.</td></tr>'; return; }
+  body.innerHTML = list.map((c, idx) => `
+    <tr>
+      <td><b>${idx + 1}</b></td>
+      <td><b>${esc(c.name)}</b><div class="sub-metric">${c.phone ? esc(c.phone) + ' • ' : ''}<span class="badge-pill ${c.lastChannel === 'Online' ? 'badge-online' : 'badge-offline'}">${esc(c.lastChannel)}</span></div></td>
+      <td><b>${c.orderCount}x</b></td>
+      <td><b>${money(c.totalSpend)}</b></td>
+    </tr>
+  `).join('');
+}
+
+function renderDetailTransactions(rows) {
+  const body = document.getElementById('detailTxBody');
+  if (!body) return;
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="empty">Belum ada transaksi tercatat.</td></tr>'; return; }
+  body.innerHTML = rows.map(r => `
+    <tr>
+      <td><b>${esc(r.id)}</b></td>
+      <td>${esc(r.date)}</td>
+      <td><b>${esc(r.customer)}</b></td>
+      <td><span class="badge-pill ${r.channel === 'Online' ? 'badge-online' : 'badge-offline'}">${esc(r.channel)}</span></td>
+      <td style="max-width:260px;">${esc(r.items)}</td>
+      <td><span class="badge-pill ${r.isCancelled ? 'badge-cancel' : 'badge-status'}">${esc(r.status)}</span></td>
+      <td><b>${money(r.total)}</b></td>
+    </tr>
+  `).join('');
+}
+
+function renderLatestProducts(latest) {
+  const body = document.getElementById('latestBody');
+  if (!body) return;
+  body.innerHTML = (Array.isArray(latest) && latest.length)
+    ? latest.map(p => `<tr><td><b>${esc(p.productName)}</b></td><td>${esc(p.productID)}</td><td>${esc(p.category)}</td><td><b>${money(p.price)}</b></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Belum ada produk. Mulai tambahkan produk pertama Anda.</td></tr>';
+}
+
+function applyAllViews() {
+  const dash = cachedDashData || {};
+  const prodCount = dash.productCount ?? cachedProducts.length ?? 0;
+  const catCount = dash.categoryCount ?? 0;
+
+  document.getElementById('productCount').textContent = prodCount;
+  const catNote = document.getElementById('categoryNote');
+  if (catNote) catNote.textContent = `${catCount} kategori produk aktif`;
+
+  const lowItems = Array.isArray(dash.lowStockItems) ? dash.lowStockItems : [];
+  document.getElementById('lowStockCount').textContent = dash.lowStockCount ?? lowItems.length;
+  document.getElementById('lowStockNames').textContent = lowItems.length
+    ? lowItems.slice(0, 2).map(x => x.productName || x.productID).join(', ')
+    : 'Produk ≤ stok minimum';
+
+  const analytics = computeAnalytics(selectedDays, dash, cachedCombinedRows, cachedProducts);
+  document.getElementById('todaySales').textContent = money(analytics.todayTotal);
+  document.getElementById('todaySalesMeta').textContent = `${analytics.todayTx} transaksi hari ini`;
+  document.getElementById('todayOnlineSales').textContent = money(analytics.todayOnline);
+  document.getElementById('todayOnlineMeta').textContent = `${analytics.todayOnlineTx} order online hari ini`;
+  document.getElementById('todayOfflineSales').textContent = money(analytics.todayOffline);
+  document.getElementById('todayOfflineMeta').textContent = `${analytics.todayOfflineTx} transaksi offline hari ini`;
+  document.getElementById('pendingOrdersCount').textContent = analytics.pendingCount;
+  document.getElementById('periodTotalSales').textContent = money(analytics.periodTotal);
+  document.getElementById('periodChannelSplit').textContent = `Online ${money(analytics.periodOnline)} • Offline ${money(analytics.periodOffline)}`;
+
+  renderCharts(analytics.daySeries, selectedDays);
+  renderTrendingBread(analytics.trendingBread);
+  renderTopCustomers(analytics.topCustomers);
+  renderDetailTransactions(analytics.detailRows);
+  renderLatestProducts(dash.latestProducts || cachedProducts.slice().reverse().slice(0, 8));
+
+  const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('lastSyncLabel').textContent = `Terakhir diperbarui: ${nowStr}`;
+}
+
+function setPeriodDays(days) {
+  selectedDays = Number(days) || 7;
+  document.querySelectorAll('.pill-btn[data-days]').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.getAttribute('data-days')) === selectedDays);
+  });
+  applyAllViews();
+}
+
+function refreshAllDashboard(notify) {
+  if (!hasGasRunner_()) {
+    applyAllViews();
+    document.getElementById('lastSyncLabel').textContent = 'Mode statis GitHub Pages (menunggu backend Apps Script)';
+    return;
+  }
+  let completed = 0;
+  function doneOne() {
+    completed += 1;
+    if (completed >= 3) {
+      applyAllViews();
+      if (notify) showToast('Data dashboard diperbarui');
+    }
+  }
+  google.script.run.withSuccessHandler(r => { if (r && r.success) cachedDashData = r; doneOne(); }).withFailureHandler(doneOne).getDashboardData();
+  google.script.run.withSuccessHandler(r => { if (r && r.success && Array.isArray(r.data)) cachedCombinedRows = r.data; doneOne(); }).withFailureHandler(doneOne).getCombinedSalesAndOrders({ limit: 300 });
+  google.script.run.withSuccessHandler(r => { if (r && r.success && Array.isArray(r.data)) cachedProducts = r.data; doneOne(); }).withFailureHandler(doneOne).getProducts();
+}
+
+function initPwa_() {
+  let deferredPrompt = null;
+  const btns = [document.getElementById('btnInstallPwa'), document.getElementById('btnInstallPwaMobile')].filter(Boolean);
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btns.forEach(b => { b.hidden = false; });
+  });
+  btns.forEach(btn => btn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    btns.forEach(b => { b.hidden = true; });
+  }));
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('script.google.com')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+  }
+}
+
+function init() {
+  initPwa_();
+  if (!hasGasRunner_()) {
+    buildNav();
+    refreshAllDashboard(false);
+    return;
+  }
+  google.script.run.withSuccessHandler(u => {
+    if (!u) {
+      google.script.run.withSuccessHandler(url => {
+        try { window.top.location.href = url; } catch (e) { window.location.href = url; }
+      }).getAppUrl();
+      return;
+    }
+    document.getElementById('userName').textContent = u.username;
+    document.getElementById('userRole').textContent = u.role;
+    document.getElementById('userAvatar').textContent = (u.username || 'U').charAt(0).toUpperCase();
+    google.script.run.withSuccessHandler(buildNav).getMenu();
+  }).checkLogin();
+  refreshAllDashboard(false);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+init();
+</script>
+</body>
+</html>
