@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#5a2e16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finance_Oi" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Product — <?= typeof storeName !== "undefined" && storeName ? storeName : "Oi Cake & Bakery" ?></title>
+  <? if (typeof include === "function") { ?>
+    <?!= include('Styles'); ?>
+  <? } ?>
+
+  <style>
+    :root {
+      --bakery-brown: #5a2e16;
+      --bakery-warm-bg: #faf6f1;
+      --bakery-border: #e5ddd3;
+      --bakery-ink: #2b1d14;
+      --muted: #6e5a4f;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bakery-warm-bg);
+      color: var(--bakery-ink);
+    }
+
+    .route-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #b86b2d, #f0a85c, #b86b2d);
+      z-index: 2000;
+      opacity: 0;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      pointer-events: none;
+    }
+    body.nav-loading .route-progress { opacity: 1; width: 78%; }
+
+    .main { transition: opacity 0.18s ease, transform 0.2s ease; }
+    body.nav-loading .main { opacity: 0.52; transform: translateY(3px); pointer-events: none; }
+
+    .prod-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .prod-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .prod-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .prod-field input,
+    .prod-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d8d4ce;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .prod-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preview-box {
+      margin-top: 10px;
+      border: 1px dashed var(--bakery-border);
+      border-radius: 10px;
+      background: var(--bakery-warm-bg);
+      padding: 10px;
+      text-align: center;
+    }
+    .preview-img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: none;
+      margin: 0 auto;
+    }
+    .prod-thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f5ede2;
+      border: 1px solid #e5ddd3;
+      display: block;
+    }
+    .prod-thumb-empty {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: #f5ede2;
+      color: #8f8073;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e5ddd3;
+    }
+    .action-btns {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .btn {
+      border: 1px solid var(--bakery-border);
+      background: #fff;
+      color: var(--bakery-ink);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-block { width: 100%; background: var(--bakery-brown); color: #fff; border-color: var(--bakery-brown); }
+    .btn-small { padding: 6px 10px; font-size: 12px; }
+    .btn-danger-small {
+      background: #fef2f2;
+      color: #b42318;
+      border: 1px solid #fecaca;
+    }
+    .btn-danger-small:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .sidebar-logout {
+      margin-top: 12px;
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8f1e8;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .sidebar-logout:hover { background: rgba(255, 255, 255, 0.14); }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--bakery-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--bakery-border); text-align: left; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2b1d14;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 3000;
+    }
+    .toast.show { opacity: 1; }
+    #btnInstallPwa[hidden] { display: none; }
+    @media (max-width: 960px) { .prod-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .prod-row-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="route-progress" id="routeProgress" aria-hidden="true"></div>
+
+  <?
+    var storeTitle = (typeof storeName !== "undefined" && storeName) ? String(storeName) : "Oi Cake & Bakery";
+    var safeAppUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl) : "";
+    var currentUserObj = (typeof appUser !== "undefined" && appUser) ? appUser : null;
+  ?>
+
+  <div class="mobile-head">
+    <div class="brand" style="margin:0"><div class="brand-name"><?= storeTitle ?></div></div>
+    <button class="btn btn-small" type="button" onclick="doLogout()">Keluar</button>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="hero-logo">
+          <? if (typeof include === "function") { ?>
+            <?!= include('BrandLogo'); ?>
+          <? } else { ?>
+            <img src="./icons/icon-192.png" alt="Logo" style="width:56px;height:56px;border-radius:50%;object-fit:cover;" onerror="this.style.display='none'">
+          <? } ?>
+        </div>
+        <div class="brand-name"><?= storeTitle ?></div>
+      </div>
+      <div class="side-label">MENU UTAMA</div>
+      <nav class="nav" id="sideNav"></nav>
+      <div class="side-bottom">
+        Bakery POS<br>
+        <span style="color:#8f8073">Freshly baked, every day.</span>
+        <button class="sidebar-logout" type="button" onclick="doLogout()"><span aria-hidden="true">↪</span> Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Master Catalog</div>
+          <h1>Product</h1>
+          <p>Kelola katalog produk roti, kue, kategori, harga jual, dan foto produk untuk POS &amp; OrderOnLine.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn" id="btnInstallPwa" type="button" hidden>Install App</button>
+          <button class="btn" type="button" onclick="resetProductForm()">+ Produk Baru</button>
+          <button class="btn" id="refreshBtn" type="button" onclick="loadProducts()">Refresh</button>
+        </div>
+      </header>
+
+      <div class="prod-layout">
+        <section class="panel">
+          <h2 id="formTitle" style="margin:0 0 6px;font-size:17px">Tambah / Edit Produk</h2>
+          <p class="muted" style="margin:0;font-size:12.5px;">Isi detail produk lalu simpan ke sheet <b>Product</b>.</p>
+
+          <form id="productForm" novalidate onsubmit="submitProductForm(event)">
+            <div class="prod-row-2">
+              <div class="prod-field">
+                <label for="productID">ProductID (Otomatis jika kosong)</label>
+                <input id="productID" placeholder="PRD001">
+              </div>
+              <div class="prod-field">
+                <label for="sku">SKU</label>
+                <input id="sku" placeholder="SKU-ROTI-01">
+              </div>
+            </div>
+
+            <div class="prod-field">
+              <label for="barcode">Barcode</label>
+              <input id="barcode" placeholder="8990000000001">
+            </div>
+
+            <div class="prod-field">
+              <label for="productName">ProductName *</label>
+              <input id="productName" placeholder="Contoh: Roti Sisir Mentega" required>
+            </div>
+
+            <div class="prod-row-2">
+              <div class="prod-field">
+                <label for="category">Category *</label>
+                <input id="category" list="categorySuggestions" placeholder="Roti / Cake / Pastry" required>
+                <datalist id="categorySuggestions">
+                  <option value="Roti Manis"></option>
+                  <option value="Cake & Tart"></option>
+                  <option value="Pastry"></option>
+                  <option value="Cookies"></option>
+                  <option value="Minuman"></option>
+                </datalist>
+              </div>
+              <div class="prod-field">
+                <label for="price">Price (Rp) *</label>
+                <input type="number" id="price" min="0" step="500" placeholder="15000" required>
+              </div>
+            </div>
+
+            <div class="prod-field">
+              <label for="imageURL">ImageURL (Link Foto / Google Drive)</label>
+              <input id="imageURL" placeholder="https://... atau link Google Drive" oninput="updateImagePreview()">
+            </div>
+
+            <div class="preview-box">
+              <img id="imagePreview" class="preview-img" alt="Pratinjau Produk" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+              <div id="imagePreviewPlaceholder" class="muted" style="font-size:12px;">Pratinjau gambar produk</div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-block" id="btnSaveProduct" type="submit">Simpan Produk</button>
+              <button class="btn" type="button" onclick="resetProductForm()">Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="toolbar">
+            <h2 style="margin:0;font-size:17px">Daftar Produk (<span id="productCount">0</span>)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="categoryFilter" onchange="renderProductTable()" style="padding:8px 10px;border:1px solid #d8d4ce;border-radius:8px;font-size:13px;background:#fff;">
+                <option value="">Semua Kategori</option>
+              </select>
+              <input class="search" id="searchInput" placeholder="Cari ID, SKU, barcode, nama, kategori..." oninput="renderProductTable()">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Foto</th>
+                  <th>ProductID</th>
+                  <th>Barcode / SKU</th>
+                  <th>ProductName</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody">
+                <tr>
+                  <td colspan="7" class="loading">Memuat data produk...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav"></nav>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APP_URL = (typeof appUrl !== "undefined" && appUrl) ? "<?= appUrl ?>" : "";
+    const INITIAL_USER = (typeof appUser !== "undefined" && appUser) ? null : null;
+    const DEFAULT_MENUS = ['Dashboard', 'Sales', 'Product', 'Stock', 'HPP', 'DataOrderOnline', 'DataGabungan', 'Report'];
+    const PAGE_ICONS = { Dashboard: '⌂', Sales: '▤', Product: '▣', Stock: '▥', HPP: '◰', DataOrderOnline: '▧', DataGabungan: '◫', Report: '▤' };
+    const SYNC_CHANNEL = 'oi_cake_product_sync_v1';
+    const SYNC_KEY = 'oi_cake_product_updated_at';
+    const TAB_ID = 'prod_' + Math.random().toString(36).slice(2, 9);
+
+    let products = [];
+    let isSaving = false;
+    let isNavigating = false;
+    let navFallbackTimer = null;
+    let toastTimer = null;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    const parseMoney = v => {
+      if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
+      const cleaned = Number(String(v ?? '0').replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(cleaned) && cleaned > 0 ? Math.round(cleaned) : 0;
+    };
+
+    const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+
+    function isSafeUrl_(raw) {
+      const s = String(raw || '').trim();
+      if (!s || /^(javascript|data|vbscript):/i.test(s)) return false;
+      return /^https?:\/\//i.test(s) || /^\?[a-zA-Z0-9_=&%-]+$/.test(s);
+    }
+
+    function normalizeImageUrl_(rawUrl) {
+      const clean = String(rawUrl || '').trim().replace(/^["']+|["']+$/g, '');
+      if (!clean || /^(javascript|data|vbscript):/i.test(clean)) return '';
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(clean)) {
+        return `https://lh3.googleusercontent.com/d/${encodeURIComponent(clean)}`;
+      }
+      const match = clean.match(/\/(?:file\/d|d)\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const resolved = (match && match[1]) ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(match[1])}` : clean;
+      return isSafeUrl_(resolved) ? resolved : '';
+    }
+
+    function toast(msg, durationMs) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), durationMs || 2600);
+    }
+
+    function resolveAppUrl_() {
+      const candidates = [APP_URL, window.location ? window.location.href : '', document.referrer || ''];
+      for (const raw of candidates) {
+        const m = String(raw || '').replace(/["'\s]+/g, '').match(/(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i);
+        if (m && m[1] && isSafeUrl_(m[1])) return m[1];
+      }
+      const fb = String(APP_URL || '').replace(/["']+/g, '').trim().split('?')[0].split('#')[0];
+      return isSafeUrl_(fb) ? fb : '';
+    }
+
+    function resetNavigationState_() {
+      isNavigating = false;
+      clearTimeout(navFallbackTimer);
+      document.body.classList.remove('nav-loading');
+      const bar = document.getElementById('routeProgress');
+      if (bar) bar.style.width = '0%';
+    }
+
+    function goPage(page) {
+      if (isNavigating) return;
+      const cleanPage = String(page || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!cleanPage) return;
+
+      isNavigating = true;
+      document.body.classList.add('nav-loading');
+      const bar = document.getElementById('routeProgress');
+      if (bar) bar.style.width = '82%';
+
+      const base = resolveAppUrl_();
+      const target = base ? `${base}?page=${encodeURIComponent(cleanPage)}` : `./${encodeURIComponent(cleanPage)}-Oi.html`;
+      clearTimeout(navFallbackTimer);
+      navFallbackTimer = setTimeout(resetNavigationState_, 6500);
+
+      requestAnimationFrame(() => {
+        try {
+          if (window.top && window.top !== window.self) {
+            window.top.location.assign(target);
+            return;
+          }
+        } catch (_) {}
+        window.location.href = target;
+      });
+    }
+
+    function doLogout() {
+      if (!confirm('Apakah Anda yakin ingin logout?')) return;
+      const done = () => {
+        isNavigating = false;
+        window.location.href = './login-Oi.html';
+      };
+      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.logout === 'function') {
+        google.script.run.withSuccessHandler(done).withFailureHandler(done).logout();
+      } else {
+        done();
+      }
+    }
+
+    function renderNavMenu_(rawList) {
+      const seen = new Set();
+      const list = [];
+      (Array.isArray(rawList) ? rawList : []).concat(DEFAULT_MENUS).forEach(m => {
+        const clean = String(m || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        if (!clean || ['login', 'logout'].includes(clean.toLowerCase())) return;
+        if (!seen.has(clean.toLowerCase())) {
+          seen.add(clean.toLowerCase());
+          list.push(clean);
+        }
+      });
+
+      const html = list.map(m => `
+        <a href="javascript:void(0)" onclick="goPage('${esc(m)}')" title="${esc(m)}" class="${m === 'Product' ? 'active' : ''}">
+          <span class="nav-icon">${PAGE_ICONS[m] || '•'}</span>
+          <span>${esc(m)}</span>
+        </a>
+      `).join('');
+
+      const sideNav = document.getElementById('sideNav');
+      const mobileNav = document.getElementById('mobileNav');
+      if (sideNav) sideNav.innerHTML = html;
+      if (mobileNav) mobileNav.innerHTML = html;
+    }
+
+    function initNav_() {
+      renderNavMenu_(DEFAULT_MENUS);
+      if (typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.getMenu !== 'function') {
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => renderNavMenu_(Array.isArray(res) ? res : (res && res.menu) || DEFAULT_MENUS))
+        .withFailureHandler(() => renderNavMenu_(DEFAULT_MENUS))
+        .getMenu();
+    }
+
+    function notifyProductChanged_() {
+      const stamp = String(Date.now());
+      try { localStorage.setItem(SYNC_KEY, stamp); } catch (_) {}
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel(SYNC_CHANNEL);
+          ch.postMessage({ type: 'product_updated', at: stamp, senderId: TAB_ID });
+          ch.close();
+        }
+      } catch (_) {}
+    }
+
+    function updateImagePreview() {
+      const rawInput = document.getElementById('imageURL') ? document.getElementById('imageURL').value : '';
+      const imgEl = document.getElementById('imagePreview');
+      const phEl = document.getElementById('imagePreviewPlaceholder');
+      const resolved = normalizeImageUrl_(rawInput);
+
+      if (!imgEl || !phEl) return;
+      if (resolved) {
+        imgEl.src = resolved;
+        imgEl.style.display = 'block';
+        phEl.style.display = 'none';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        phEl.style.display = 'block';
+      }
+    }
+
+    function resetProductForm() {
+      const form = document.getElementById('productForm');
+      if (form) form.reset();
+      const titleEl = document.getElementById('formTitle');
+      if (titleEl) titleEl.textContent = 'Tambah / Edit Produk';
+      const idInput = document.getElementById('productID');
+      if (idInput) idInput.readOnly = false;
+      updateImagePreview();
+    }
+
+    function editProduct(pid) {
+      const targetId = String(pid || '').trim();
+      const p = products.find(x => String(x.productID || x.ProductID || '').trim() === targetId);
+      if (!p) return toast('Produk tidak ditemukan');
+
+      document.getElementById('productID').value = String(p.productID || p.ProductID || '').trim();
+      document.getElementById('productID').readOnly = true;
+      document.getElementById('barcode').value = String(p.barcode || p.Barcode || '').trim();
+      document.getElementById('sku').value = String(p.sku || p.SKU || '').trim();
+      document.getElementById('productName').value = String(p.productName || p.ProductName || '').trim();
+      document.getElementById('category').value = String(p.category || p.Category || '').trim();
+      document.getElementById('price').value = String(parseMoney(p.price ?? p.Price));
+      document.getElementById('imageURL').value = String(p.imageURL || p.imageUrl || p.ImageURL || '').trim();
+      document.getElementById('formTitle').textContent = 'Edit Produk: ' + (p.productName || p.ProductName || targetId);
+
+      updateImagePreview();
+      document.getElementById('productName').focus();
+    }
+
+    function syncCategoryOptions_() {
+      const sel = document.getElementById('categoryFilter');
+      if (!sel) return;
+      const current = sel.value;
+      const cats = [...new Set(products.map(p => String(p.category || p.Category || '').trim()).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="">Semua Kategori</option>' +
+        cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (current && cats.includes(current)) sel.value = current;
+    }
+
+    function renderProductTable() {
+      const tbody = document.getElementById('productTableBody');
+      const countEl = document.getElementById('productCount');
+      const q = String((document.getElementById('searchInput') && document.getElementById('searchInput').value) || '').trim().toLowerCase();
+      const cat = String((document.getElementById('categoryFilter') && document.getElementById('categoryFilter').value) || '').trim();
+
+      const filtered = products.filter(p => {
+        const pCat = String(p.category || p.Category || '').trim();
+        if (cat && pCat !== cat) return false;
+        if (q) {
+          const hay = [p.productID, p.ProductID, p.barcode, p.Barcode, p.sku, p.SKU, p.productName, p.ProductName, pCat]
+            .map(x => String(x || '').toLowerCase()).join(' ');
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) countEl.textContent = String(filtered.length);
+      if (!tbody) return;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada data produk yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const pid = String(p.productID || p.ProductID || '').trim();
+        const barcode = String(p.barcode || p.Barcode || '').trim();
+        const sku = String(p.sku || p.SKU || '').trim();
+        const name = String(p.productName || p.ProductName || '-').trim();
+        const category = String(p.category || p.Category || 'Umum').trim();
+        const price = parseMoney(p.price ?? p.Price);
+        const imgSrc = normalizeImageUrl_(p.imageURL || p.imageUrl || p.ImageURL || '');
+        const codeText = [barcode, sku].filter(Boolean).join(' / ') || '-';
+
+        return `
+          <tr>
+            <td>${imgSrc ? `<img class="prod-thumb" src="${esc(imgSrc)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : `<span class="prod-thumb-empty">NO IMG</span>`}</td>
+            <td><b>${esc(pid || '-')}</b></td>
+            <td>${esc(codeText)}</td>
+            <td><b>${esc(name)}</b></td>
+            <td>${esc(category)}</td>
+            <td><b>${money(price)}</b></td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-small" type="button" onclick="editProduct('${esc(pid)}')">Edit</button>
+                <button class="btn btn-small btn-danger-small" type="button" onclick="removeProduct('${esc(pid)}', '${esc(name)}')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function submitProductForm(ev) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      if (isSaving) return;
+
+      const pid = String((document.getElementById('productID') && document.getElementById('productID').value) || '').trim();
+      const barcode = String((document.getElementById('barcode') && document.getElementById('barcode').value) || '').trim();
+      const sku = String((document.getElementById('sku') && document.getElementById('sku').value) || '').trim();
+      const productName = String((document.getElementById('productName') && document.getElementById('productName').value) || '').trim();
+      const category = String((document.getElementById('category') && document.getElementById('category').value) || '').trim();
+      const price = parseMoney(document.getElementById('price') ? document.getElementById('price').value : 0);
+      const rawImageUrl = String((document.getElementById('imageURL') && document.getElementById('imageURL').value) || '').trim();
+
+      if (!productName) return toast('ProductName wajib diisi');
+      if (!category) return toast('Category wajib diisi');
+      if (price <= 0) return toast('Price harus lebih dari Rp 0');
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        return toast('Mode statis GitHub Pages: penyimpanan hanya aktif di Google Apps Script');
+      }
+
+      const payload = { productID: pid, barcode, sku, productName, category, price, imageURL: rawImageUrl };
+      const btn = document.getElementById('btnSaveProduct');
+      isSaving = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+      const onSuccess = res => {
+        isSaving = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan Produk'; }
+        if (!res || res.success === false) return toast((res && res.message) || 'Gagal menyimpan produk');
+        toast(res.message || 'Produk berhasil disimpan');
+        resetProductForm();
+        notifyProductChanged_();
+        loadProducts();
+      };
+
+      const onFailure = err => {
+        isSaving = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan Produk'; }
+        toast('Gagal menyimpan produk: ' + ((err && err.message) || err));
+      };
+
+      const runner = google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFailure);
+      if (typeof runner.saveProduct === 'function') runner.saveProduct(payload);
+      else if (typeof runner.upsertProduct === 'function') runner.upsertProduct(payload);
+      else onFailure('Fungsi penyimpanan produk di server belum tersedia');
+    }
+
+    function removeProduct(pid, name) {
+      const targetId = String(pid || '').trim();
+      if (!targetId || !confirm(`Hapus produk "${name || targetId}" (${targetId})?`)) return;
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        return toast('Mode statis GitHub Pages: penghapusan hanya aktif di Google Apps Script');
+      }
+      const runner = google.script.run
+        .withSuccessHandler(res => {
+          if (!res || res.success === false) return toast((res && res.message) || 'Gagal menghapus produk');
+          toast(res.message || 'Produk berhasil dihapus');
+          notifyProductChanged_();
+          loadProducts();
+        })
+        .withFailureHandler(err => toast('Gagal menghapus produk: ' + ((err && err.message) || err)));
+      if (typeof runner.deleteProduct === 'function') runner.deleteProduct(targetId);
+      else if (typeof runner.removeProduct === 'function') runner.removeProduct(targetId);
+    }
+
+    function loadProducts() {
+      const tbody = document.getElementById('productTableBody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="loading">Memuat data produk...</td></tr>';
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        products = [];
+        syncCategoryOptions_();
+        renderProductTable();
+        return;
+      }
+
+      const runner = google.script.run
+        .withSuccessHandler(res => {
+          products = Array.isArray(res) ? res : (res && (res.data || res.products)) || [];
+          syncCategoryOptions_();
+          renderProductTable();
+        })
+        .withFailureHandler(err => {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="empty">Gagal memuat produk: ${esc((err && err.message) || err)}</td></tr>`;
+        });
+      if (typeof runner.getProducts === 'function') runner.getProducts();
+      else if (typeof runner.getProductsWithStock === 'function') runner.getProductsWithStock();
+    }
+
+    function initPwa_() {
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('btnInstallPwa');
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      }
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('script.google.com')) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+      }
+    }
+
+    window.addEventListener('storage', e => {
+      if (e.key === SYNC_KEY && e.newValue && !isSaving && !isNavigating) loadProducts();
+    });
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel(SYNC_CHANNEL);
+        ch.onmessage = ev => {
+          const data = ev && ev.data;
+          if (data && data.type === 'product_updated' && data.senderId !== TAB_ID && !isSaving && !isNavigating) loadProducts();
+        };
+      }
+    } catch (_) {}
+
+    window.addEventListener('pageshow', () => resetNavigationState_());
+
+    initPwa_();
+    initNav_();
+    updateImagePreview();
+    loadProducts();
+  </script>
+</body>
+</html>
