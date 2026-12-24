@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c3f1d" />
+  <title>Offline - Finance_Oi</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #faf6f0;
+      color: #2b1d14;
+    }
+    .box {
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid #eadfd3;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; color: #7c3f1d; font-size: 1.4rem; }
+    p { margin: 0 0 18px; color: #6e5a4f; }
+    button {
+      background: #7c3f1d;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Anda Sedang Offline</h1>
+    <p>Koneksi ke server terputus. Periksa jaringan lalu coba muat ulang.</p>
+    <button type="button" onclick="location.reload()">Coba Lagi</button>
+  </div>
+</body>
+</html>
