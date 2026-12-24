@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c3f1d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finance_Oi" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Selamat Datang - <?= storeName ?></title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --primary: #7c3f1d;
+      --primary-hover: #5e2e14;
+      --accent: #d98a3c;
+      --text: #2b1d14;
+      --muted: #6e5a4f;
+      --border: #eadfd3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      background: #f5ede2;
+    }
+    .btn-light-outline {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
+    }
+    .btn-light-outline:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    #btnInstallPwa[hidden] { display: none; }
+
+    .hero-logo {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .hero-card .oi-logo-mark {
+      width: 140px;
+      height: 140px;
+      opacity: 0.40;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    @media (max-width: 640px) {
+      .hero-logo { top: 18px; right: 18px; }
+      .hero-card .oi-logo-mark { width: 84px; height: 84px; }
+    }
+    .hero {
+      max-width: 1040px;
+      margin: 28px auto 0;
+      padding: 0 16px;
+    }
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      min-height: 390px;
+      display: flex;
+      align-items: flex-end;
+      padding: 36px 32px;
+      background: #2b1d14;
+      box-shadow: 0 14px 32px rgba(43, 29, 19, 0.12);
+    }
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      filter: brightness(0.88) contrast(1.04);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        105deg,
+        rgba(24, 15, 10, 0.86) 0%,
+        rgba(38, 22, 13, 0.68) 52%,
+        rgba(24, 15, 10, 0.35) 100%
+      );
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      color: #fff;
+    }
+    .badge {
+      background: rgba(255, 250, 243, 0.16);
+      color: #ffe7c7;
+      border: 1px solid rgba(255, 231, 199, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+      line-height: 1.12;
+      color: #fff;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 560px;
+      color: rgba(255, 248, 238, 0.9);
+      font-size: 1rem;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .features {
+      max-width: 1040px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .feat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .feat h3 { margin: 0 0 6px; font-size: 1rem; color: var(--primary); }
+    .feat p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    @media (max-width: 640px) {
+      .hero-card {
+        min-height: 360px;
+        padding: 26px 20px;
+        border-radius: 18px;
+      }
+      .hero-overlay {
+        background: linear-gradient(
+          0deg,
+          rgba(22, 13, 8, 0.9) 0%,
+          rgba(22, 13, 8, 0.62) 58%,
+          rgba(22, 13, 8, 0.28) 100%
+        );
+      }
+    }
+  </style>
+</head>
+<body>
+  <? var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? appUrl : ""; ?>
+  <? var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl) ? homeUrl : (safeBaseUrl ? safeBaseUrl + "?page=Home" : "Home.html"); ?>
+  <? var safeOrderOnlineUrl = (typeof orderOnlineUrl !== "undefined" && orderOnlineUrl) ? orderOnlineUrl : ((typeof orderUrl !== "undefined" && orderUrl) ? orderUrl : (safeBaseUrl ? safeBaseUrl + "?page=OrderOnLine" : "OrderOnLine.html")); ?>
+  <? var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl) ? loginUrl : (safeBaseUrl ? safeBaseUrl + "?page=Login" : "Login.html"); ?>
+  <? var safeHeroImg = (typeof heroImageUrl !== "undefined" && heroImageUrl) ? heroImageUrl : ((typeof loginImageUrl !== "undefined" && loginImageUrl) ? loginImageUrl : ""); ?>
+
+  <header>
+    <div class="nav">
+      <a class="brand" data-nav="home" href="<?= safeHomeUrl ?>" target="_top"><?= storeName ?></a>
+      <div class="nav-actions">
+        <button id="btnInstallPwa" class="btn btn-primary" type="button" hidden>Install App</button>
+        <a class="btn btn-outline" data-nav="order" href="<?= safeOrderOnlineUrl ?>" target="_top">OrderOnLine</a>
+        <a class="btn btn-outline" data-nav="login" href="<?= safeLoginUrl ?>" target="_top">Masuk ke POS</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <img id="heroBgImg" class="hero-bg-img" alt="Roti artisanal segar <?= storeName ?>" referrerpolicy="no-referrer" />
+        <div class="hero-overlay"></div>
+
+        <div class="hero-logo">
+          <?!= include('BrandLogo'); ?>
+        </div>
+
+        <div class="hero-content">
+          <span class="badge">Freshly Baked, Every Day</span>
+          <h1>Pesan Roti &amp; Kue Favorit Anda Secara Online</h1>
+          <p class="subtitle">
+            Pilih produk segar dari <strong><?= storeName ?></strong>, atur metode ambil di toko atau antar ke lokasi Anda, dan dapatkan kode pesanan secara instan.
+          </p>
+          <div class="cta-row">
+            <a id="btnBuatOrder" class="btn btn-primary" data-nav="order" href="<?= safeOrderOnlineUrl ?>" target="_top">Buat Order Sekarang</a>
+            <a class="btn btn-light-outline" data-nav="login" href="<?= safeLoginUrl ?>" target="_top">Masuk ke POS</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feat">
+        <h3>Katalog Real-Time</h3>
+        <p>Stok dan harga langsung tersinkronisasi dengan sistem produk toko.</p>
+      </div>
+      <div class="feat">
+        <h3>Pickup &amp; Delivery</h3>
+        <p>Bisa diambil langsung ke toko atau diantar ke alamat tujuan Anda.</p>
+      </div>
+      <div class="feat">
+        <h3>Pembayaran Praktis</h3>
+        <p>Mendukung pembayaran Transfer Bank dan QRIS dengan kode order jelas.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <?= storeName ?><?= storeAddress ? " • " + storeAddress : "" ?><?= storePhone ? " • " + storePhone : "" ?>
+  </footer>
+
+  <script>
+    (function () {
+      const serverUrls = {
+        home: <?= JSON.stringify(safeHomeUrl) ?>,
+        order: <?= JSON.stringify(safeOrderOnlineUrl) ?>,
+        login: <?= JSON.stringify(safeLoginUrl) ?>
+      };
+
+      const pageMap = {
+        home: "Home",
+        order: "OrderOnLine",
+        login: "Login"
+      };
+
+      function sanitizeExecUrl(raw, pageName) {
+        let s = String(raw || "").trim();
+        s = s.replace(/^["']+|["']+$/g, "").replace(/%22/gi, "");
+
+        const scriptMatch = s.match(/(https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec(?:\?[^#\s]*)?)/i);
+        if (scriptMatch && scriptMatch[1]) {
+          const baseExec = scriptMatch[1].split("?")[0];
+          return baseExec + "?page=" + encodeURIComponent(pageName);
+        }
+
+        if (/^https?:\/\//i.test(s) && s.indexOf("googleusercontent.com") === -1) {
+          return s;
+        }
+
+        const combined = String(window.location.href || "") + " " + String(document.referrer || "");
+        const execMatch = combined.match(/(https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec)/i);
+        if (execMatch && execMatch[1]) {
+          return execMatch[1] + "?page=" + encodeURIComponent(pageName);
+        }
+
+        return pageName + ".html";
+      }
+
+      function resolveNavUrl(key, fallbackHref) {
+        const pageName = pageMap[key] || "Home";
+        if (window.location.protocol === "file:") {
+          return pageName + ".html";
+        }
+        return sanitizeExecUrl(serverUrls[key] || fallbackHref, pageName);
+      }
+
+      document.querySelectorAll("a[data-nav]").forEach(function (link) {
+        const key = link.getAttribute("data-nav");
+        const initialUrl = resolveNavUrl(key, link.getAttribute("href"));
+        if (initialUrl) {
+          link.setAttribute("href", initialUrl);
+        }
+
+        link.addEventListener("click", function (ev) {
+          const targetUrl = resolveNavUrl(key, link.getAttribute("href"));
+          if (!targetUrl) return;
+          ev.preventDefault();
+          try {
+            window.top.location.href = targetUrl;
+          } catch (err) {
+            window.location.href = targetUrl;
+          }
+        });
+      });
+
+      function normalizeImageUrl(rawUrl) {
+        const s = String(rawUrl || "").trim();
+        if (!s) return "";
+
+        const driveMatch =
+          s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+          s.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+          s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+
+        if (driveMatch && driveMatch[1]) {
+          return "https://lh3.googleusercontent.com/d/" + driveMatch[1];
+        }
+        return s;
+      }
+
+      const customHeroUrl = "https://drive.google.com/file/d/1Ad9kAcrZxF3zJtdiUAwp23dIrbUHTciY/view?usp=drive_link";
+      const serverHeroUrl = <?= JSON.stringify(safeHeroImg) ?>;
+
+      const fallbackBreadImg =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">' +
+            "<defs>" +
+              '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#3a2315"/>' +
+                '<stop offset="55%" stop-color="#5c361e"/>' +
+                '<stop offset="100%" stop-color="#28170d"/>' +
+              "</linearGradient>" +
+            "</defs>" +
+            '<rect width="1200" height="750" fill="url(#bg)"/>' +
+            '<circle cx="840" cy="360" r="250" fill="#d98a3c" opacity="0.16"/>' +
+            '<ellipse cx="820" cy="430" rx="220" ry="135" fill="#8b4e24"/>' +
+            '<ellipse cx="820" cy="412" rx="205" ry="118" fill="#a86332"/>' +
+            '<ellipse cx="660" cy="270" rx="145" ry="95" fill="#733d19"/>' +
+            '<ellipse cx="965" cy="235" rx="135" ry="88" fill="#8f5026"/>' +
+            '<path d="M560 460 Q760 290 990 190" stroke="#e6c38c" stroke-width="6" fill="none" opacity="0.75"/>' +
+          "</svg>"
+        );
+
+      const imgEl = document.getElementById("heroBgImg");
+      if (imgEl) {
+        const resolvedHero = normalizeImageUrl(customHeroUrl) || normalizeImageUrl(serverHeroUrl);
+        imgEl.onerror = function () {
+          this.onerror = null;
+          this.src = fallbackBreadImg;
+        };
+        imgEl.src = resolvedHero || fallbackBreadImg;
+      }
+
+      // PWA install prompt & Service Worker registration (untuk host HTTPS/GitHub Pages)
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("btnInstallPwa");
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      }
+
+      if ("serviceWorker" in navigator && window.location.protocol === "https:" && !window.location.hostname.includes("script.google.com")) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./service-worker.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
