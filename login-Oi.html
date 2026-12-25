@@ -3,6 +3,13 @@
 <head>
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c3f1d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finance_Oi">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
   <title>Login — <?!= typeof storeName !== "undefined" && storeName ? storeName : "Oi Cake & Bakery" ?></title>
 
@@ -265,7 +272,7 @@
   var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? cleanServerStr_(appUrl) : "";
   var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl)
     ? cleanServerStr_(homeUrl)
-    : (safeBaseUrl ? safeBaseUrl + (safeBaseUrl.indexOf("?") === -1 ? "?page=Home" : "&page=Home") : "Home.html");
+    : (safeBaseUrl ? safeBaseUrl + (safeBaseUrl.indexOf("?") === -1 ? "?page=Home" : "&page=Home") : "./index.html");
   var rawLogo = (typeof logoUrl !== "undefined" && logoUrl) ? cleanServerStr_(logoUrl) : "";
   var customLogoUrl = toDirectLogoUrl_(rawLogo);
   var storeTitle = (typeof storeName !== "undefined" && storeName) ? cleanServerStr_(storeName) : "Oi Cake & Bakery";
@@ -327,13 +334,13 @@
       </div>
 
       <div class="eyebrow">
-        Finance & Kas Harian
+        Finance &amp; Kas Harian
       </div>
 
       <h2 id="authTitle">Selamat Datang</h2>
 
       <p class="sub" id="authSub">
-        Silakan masuk untuk melanjutkan ke halaman Home, Kas, Stock, HPP, dan Report.
+        Silakan masuk untuk melanjutkan ke halaman Dashboard, Kas, Stock, HPP, dan Report.
       </p>
 
       <div class="auth-tabs" role="tablist" aria-label="Tab Sign In dan Sign Up">
@@ -434,7 +441,7 @@
             <select id="regRole" name="regRole" required>
               <option value="Admin">Admin</option>
               <option value="Spv">Spv</option>
-              <option value="Cahsier">Cahsier</option>
+              <option value="Cashier">Cashier</option>
               <option value="Staff" selected>Staff</option>
               <option value="Customer">Customer</option>
             </select>
@@ -514,8 +521,11 @@
 </div>
 
 <script>
+const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
 const SERVER_APP_URL = <?= JSON.stringify(safeBaseUrl) ?>;
 const SERVER_HOME_URL = <?= JSON.stringify(safeHomeUrl) ?>;
+const SESSION_STORAGE_KEY = "oi_finance_user";
+
 let loginTimeoutId = null;
 let isSigningUp = false;
 let currentCaptcha = { expected: 7, challengeId: "" };
@@ -606,7 +616,7 @@ function switchAuthTab(tab) {
   if (sub) {
     sub.textContent = isUp
       ? "Lengkapi Email, No. WA, Nama, Role, dan Password untuk mengajukan akses."
-      : "Silakan masuk untuk melanjutkan ke halaman Home, Kas, Stock, HPP, dan Report.";
+      : "Silakan masuk untuk melanjutkan ke halaman Dashboard, Kas, Stock, HPP, dan Report.";
   }
 
   setLoginMessage("", "");
@@ -636,7 +646,7 @@ function sanitizePageName(pageName) {
   const cleaned = String(pageName || "")
     .trim()
     .replace(/[^a-zA-Z0-9_-]/g, "");
-  return cleaned || "Home";
+  return cleaned || "Dashboard";
 }
 
 function extractExecBaseUrl(candidate) {
@@ -673,7 +683,7 @@ function sanitizeExecPageUrl(raw, pageName) {
     return envBase + "?page=" + encodeURIComponent(safePage);
   }
 
-  return "?page=" + encodeURIComponent(safePage);
+  return "./dashboard-Oi.html";
 }
 
 function navigateTop(url) {
@@ -698,8 +708,8 @@ function initBackToHome() {
   if (!btn) return;
 
   function resolveHome() {
-    if (window.location.protocol === "file:") {
-      return "Home.html";
+    if (!getScriptRunner_() || window.location.protocol === "file:") {
+      return "./index.html";
     }
 
     const candidate = (typeof SERVER_HOME_URL !== "undefined" && SERVER_HOME_URL)
@@ -723,17 +733,38 @@ function initBackToHome() {
   });
 }
 
-function redirectAfterLogin(nextPage) {
-  const cleanPage = sanitizePageName(nextPage || "Home");
-  const serverTarget = sanitizeExecPageUrl(SERVER_APP_URL, cleanPage);
+function persistSession_(userObj) {
+  if (!userObj) return;
+  try {
+    const serialized = JSON.stringify(userObj);
+    sessionStorage.setItem(SESSION_STORAGE_KEY, serialized);
+    localStorage.setItem(SESSION_STORAGE_KEY, serialized);
+  } catch (_) {}
+}
 
+function redirectAfterLogin(nextPage) {
+  const cleanPage = sanitizePageName(nextPage || "Dashboard");
+  const runner = getScriptRunner_();
+
+  if (!runner) {
+    const pageMap = {
+      Dashboard: "./dashboard-Oi.html",
+      Home: "./index.html",
+      Product: "./product-Oi.html",
+      Sales: "./sales-Oi.html",
+      Report: "./report-Oi.html"
+    };
+    navigateTop(pageMap[cleanPage] || "./dashboard-Oi.html");
+    return;
+  }
+
+  const serverTarget = sanitizeExecPageUrl(SERVER_APP_URL, cleanPage);
   if (serverTarget.indexOf("https://") === 0) {
     navigateTop(serverTarget);
     return;
   }
 
-  const runner = getScriptRunner_();
-  if (runner && typeof runner.getAppUrl === "function") {
+  if (typeof runner.getAppUrl === "function") {
     runner
       .withSuccessHandler(function(appUrl) {
         navigateTop(sanitizeExecPageUrl(appUrl, cleanPage));
@@ -745,6 +776,38 @@ function redirectAfterLogin(nextPage) {
   } else {
     navigateTop(serverTarget);
   }
+}
+
+function callGasJsonp_(action, params, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const cbName = "__oiGasAuth_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    const script = document.createElement("script");
+    const url = new URL(GAS_EXEC_URL);
+
+    url.searchParams.set("action", action);
+    url.searchParams.set("callback", cbName);
+    Object.keys(params || {}).forEach(k => url.searchParams.set(k, String(params[k] ?? "")));
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Koneksi ke Web App Google Apps Script timeout."));
+    }, timeoutMs || 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = res => { cleanup(); resolve(res); };
+    script.onerror = () => {
+      cleanup();
+      reject(new Error(`Gagal memuat Web App JSONP (${action}). Pastikan deployment Apps Script sudah New version & Anyone.`));
+    };
+
+    script.src = url.toString();
+    document.body.appendChild(script);
+  });
 }
 
 function handleLogin(e) {
@@ -779,44 +842,50 @@ function handleLogin(e) {
     resetLoginButton();
   }, 15000);
 
-  const runner = getScriptRunner_();
-  if (!runner || typeof runner.login !== "function") {
-    setLoginMessage("Koneksi Apps Script tidak tersedia. Buka aplikasi melalui URL Web App.", "error");
-    resetLoginButton();
-    return;
-  }
-
-  runner
-    .withSuccessHandler(function(res) {
-      clearLoginTimer_();
-      if (!res || !res.success) {
-        setLoginMessage(
-          (res && res.message) ? res.message : "Login gagal. Periksa username atau password.",
-          "error"
-        );
-        resetLoginButton();
-        if (passwordEl) {
-          passwordEl.focus();
-          passwordEl.select();
-        }
-        return;
-      }
-
-      const nextPage = (res.redirect && String(res.redirect).trim())
-        ? res.redirect
-        : "Home";
-
-      setLoginMessage("Login berhasil, mengalihkan halaman...", "success");
-      redirectAfterLogin(nextPage);
-    })
-    .withFailureHandler(function(err) {
+  const onAuthSuccess = function(res) {
+    clearLoginTimer_();
+    if (!res || !res.success) {
       setLoginMessage(
-        (err && err.message) ? err.message : "Terjadi kesalahan saat login.",
+        (res && res.message) ? res.message : "Login gagal. Periksa username atau password.",
         "error"
       );
       resetLoginButton();
-    })
-    .login(username, password);
+      if (passwordEl) {
+        passwordEl.focus();
+        passwordEl.select();
+      }
+      return;
+    }
+
+    persistSession_(res.user || { username: username, role: res.role || "Staff", menu: res.menu || [] });
+    const nextPage = (res.redirect && String(res.redirect).trim())
+      ? res.redirect
+      : "Dashboard";
+
+    setLoginMessage("Login berhasil, mengalihkan ke Dashboard...", "success");
+    redirectAfterLogin(nextPage);
+  };
+
+  const onAuthError = function(err) {
+    setLoginMessage(
+      (err && err.message) ? err.message : "Terjadi kesalahan saat login.",
+      "error"
+    );
+    resetLoginButton();
+  };
+
+  const runner = getScriptRunner_();
+  if (runner && typeof runner.login === "function") {
+    runner
+      .withSuccessHandler(onAuthSuccess)
+      .withFailureHandler(onAuthError)
+      .login(username, password);
+    return;
+  }
+
+  callGasJsonp_("login", { username: username, password: password })
+    .then(onAuthSuccess)
+    .catch(onAuthError);
 }
 
 function handleSignUp(e) {
@@ -871,12 +940,6 @@ function handleSignUp(e) {
     return;
   }
 
-  const runner = getScriptRunner_();
-  if (!runner || typeof runner.requestAccess !== "function") {
-    setMessageById("signUpMessage", "Fungsi requestAccess belum tersedia di Code.gs.", "error");
-    return;
-  }
-
   isSigningUp = true;
   if (btn) {
     btn.disabled = true;
@@ -884,39 +947,70 @@ function handleSignUp(e) {
   }
   setMessageById("signUpMessage", "", "");
 
-  runner
-    .withSuccessHandler(function(res) {
-      resetSignUpButton();
-      generateCaptcha();
-      if (!res || (res.ok === false && res.success !== true)) {
-        setMessageById("signUpMessage", (res && res.message) || "Pendaftaran gagal.", "error");
-        return;
-      }
-      document.getElementById("signUpForm").reset();
-      setMessageById("signUpMessage", res.message || "Pendaftaran terkirim. Menunggu verifikasi Admin.", "success");
-    })
-    .withFailureHandler(function(err) {
-      resetSignUpButton();
-      generateCaptcha();
-      setMessageById("signUpMessage", (err && err.message) || "Gagal mengirim pendaftaran.", "error");
-    })
-    .requestAccess({
-      email: email,
-      username: email,
-      wa: wa,
-      whatsapp: wa,
-      nama: name,
-      name: name,
-      role: role,
-      password: password,
-      outlet_id: "oicake",
-      status: "pending",
-      captchaChallenge: currentCaptcha.challengeId,
-      captchaAnswer: ans
+  const regPayload = {
+    email: email,
+    username: email,
+    wa: wa,
+    whatsapp: wa,
+    nama: name,
+    name: name,
+    role: role,
+    password: password,
+    outlet_id: "oicake",
+    status: "pending",
+    captchaChallenge: currentCaptcha.challengeId,
+    captchaAnswer: ans
+  };
+
+  const onRegSuccess = function(res) {
+    resetSignUpButton();
+    generateCaptcha();
+    if (!res || (res.ok === false && res.success !== true)) {
+      setMessageById("signUpMessage", (res && res.message) || "Pendaftaran gagal.", "error");
+      return;
+    }
+    document.getElementById("signUpForm").reset();
+    setMessageById("signUpMessage", res.message || "Pendaftaran terkirim. Menunggu verifikasi Admin.", "success");
+  };
+
+  const onRegError = function(err) {
+    resetSignUpButton();
+    generateCaptcha();
+    setMessageById("signUpMessage", (err && err.message) || "Gagal mengirim pendaftaran.", "error");
+  };
+
+  const runner = getScriptRunner_();
+  if (runner && typeof runner.requestAccess === "function") {
+    runner
+      .withSuccessHandler(onRegSuccess)
+      .withFailureHandler(onRegError)
+      .requestAccess(regPayload);
+    return;
+  }
+
+  callGasJsonp_("requestAccess", {
+    email: email,
+    wa: wa,
+    name: name,
+    role: role,
+    password: password,
+    captchaChallenge: currentCaptcha.challengeId,
+    captchaAnswer: ans
+  })
+    .then(onRegSuccess)
+    .catch(onRegError);
+}
+
+function initPwaSw_() {
+  if ("serviceWorker" in navigator && window.location.protocol === "https:" && !window.location.hostname.includes("script.google.com")) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("./service-worker.js").catch(function() {});
     });
+  }
 }
 
 window.addEventListener("DOMContentLoaded", function() {
+  initPwaSw_();
   initBackToHome();
   generateCaptcha();
 });
