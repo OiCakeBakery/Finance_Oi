@@ -1,11 +1,15 @@
-const CACHE_VERSION = "finance-oi-v1.0.0";
+const CACHE_VERSION = "finance-oi-v1.1.0";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
-// Daftarkan hanya file yang benar-benar ada di repo agar cache.addAll tidak gagal
+// Daftarkan aset inti dan halaman PWA yang sudah diperbarui
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./login-Oi.html",
+  "./dashboard-Oi.html",
+  "./product-Oi.html",
+  "./sales-Oi.html",
   "./manifest.json",
   "./offline.html",
   "./icons/icon-192.png",
@@ -20,7 +24,7 @@ self.addEventListener("install", (event) => {
         try {
           await cache.add(url);
         } catch (err) {
-          // Lewati jika file opsional (misalnya offline.html atau ikon) belum diunggah
+          // Lewati jika file opsional belum tersedia di repo
         }
       }
     })
@@ -42,7 +46,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Helper: cek apakah request mengarah ke Google Apps Script
+// Helper: cek apakah request mengarah ke Google Apps Script / JSONP
 function isAppsScriptRequest(url) {
   return (
     url.hostname.includes("script.google.com") ||
@@ -83,6 +87,9 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           const cachedPage = await caches.match(request);
           if (cachedPage) return cachedPage;
+
+          const cachedLogin = await caches.match("./login-Oi.html");
+          if (cachedLogin) return cachedLogin;
 
           const cachedIndex = await caches.match("./index.html");
           if (cachedIndex) return cachedIndex;
