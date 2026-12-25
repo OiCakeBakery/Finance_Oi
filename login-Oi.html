@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
-  <title>Login — Oi Cake &amp; Bakery</title>
+  <title>Login — Oi Cake & Bakery</title>
 
   <? if (typeof include === "function") { ?>
     <?!= include('Styles'); ?>
@@ -263,7 +263,7 @@
         <div class="brand-name"><?= storeTitle ?></div>
       </div>
 
-      <div class="eyebrow">Finance &amp; Kas Harian</div>
+      <div class="eyebrow">Finance & Kas Harian</div>
       <h2 id="authTitle">Selamat Datang</h2>
       <p class="sub" id="authSub">Silakan masuk untuk melanjutkan ke halaman Dashboard, Kas, Stock, HPP, dan Report.</p>
 
@@ -344,7 +344,6 @@
 
 <script>
 const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
-const SERVER_APP_URL = (typeof google !== "undefined" && google && google.script) ? GAS_EXEC_URL : "";
 const SESSION_STORAGE_KEY = "oi_finance_user";
 
 let loginTimeoutId = null;
@@ -476,7 +475,8 @@ function persistSession_(userObj) {
 
 function redirectAfterLogin(nextPage) {
   const cleanPage = sanitizePageName(nextPage || "Dashboard");
-  const base = extractExecBaseUrl(SERVER_APP_URL);
+  const runner = getScriptRunner_();
+  const base = runner ? extractExecBaseUrl(window.location ? window.location.href : "") : "";
   if (base) {
     navigateTop(base + "?page=" + encodeURIComponent(cleanPage));
     return;
@@ -515,7 +515,7 @@ function callGasJsonp_(action, params, timeoutMs) {
     window[cbName] = res => { cleanup(); resolve(res); };
     script.onerror = () => {
       cleanup();
-      reject(new Error("Gagal memuat Web App Google Apps Script. Periksa akses deployment (Anyone)."));
+      reject(new Error(`Gagal memuat Web App JSONP (${action}). Pastikan deployment Apps Script sudah New version & Anyone.`));
     };
 
     script.src = url.toString();
@@ -552,7 +552,7 @@ function handleLogin(e) {
       return;
     }
     persistSession_(res.user || { username, role: res.role || "Staff", menu: res.menu || [] });
-    setLoginMessage("Login berhasil, mengalihkan halaman...", "success");
+    setLoginMessage("Login berhasil, mengalihkan ke Dashboard...", "success");
     redirectAfterLogin(res.redirect || "Dashboard");
   };
 
