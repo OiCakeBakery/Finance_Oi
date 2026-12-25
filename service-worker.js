@@ -1,4 +1,4 @@
-const CACHE_VERSION = "finance-oi-v1.2.0";
+const CACHE_VERSION = "finance-oi-v1.3.0";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
@@ -75,6 +75,10 @@ function isStaticAsset(url) {
   );
 }
 
+function isCacheableResponse(response) {
+  return Boolean(response && response.ok && response.type === "basic");
+}
+
 // Fetch: strategi offline-ready
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -92,7 +96,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          if (isCacheableResponse(response)) {
             const copy = response.clone();
             caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
           }
@@ -122,21 +126,32 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. Aset statis satu origin: Cache-first + update di latar belakang
+  // 3. Aset statis satu origin: Cache-first + update di latar belakang + fallback aman
   if (url.origin === self.location.origin && isStaticAsset(url)) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      caches.match(request).then(async (cached) => {
         const networkFetch = fetch(request)
           .then((response) => {
-            if (response && response.ok) {
+            if (isCacheableResponse(response)) {
               const copy = response.clone();
               caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => null);
 
-        return cached || networkFetch;
+        if (cached) {
+          event.waitUntil(networkFetch);
+          return cached;
+        }
+
+        const fresh = await networkFetch;
+        if (fresh) return fresh;
+
+        return new Response("Aset tidak tersedia saat offline.", {
+          status: 504,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
       })
     );
   }
