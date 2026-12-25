@@ -13,7 +13,9 @@
 
   <title>Login — <?!= typeof storeName !== "undefined" && storeName ? storeName : "Oi Cake & Bakery" ?></title>
 
-  <?!= include('Styles'); ?>
+  <? if (typeof include === "function") { ?>
+    <?!= include('Styles'); ?>
+  <? } ?>
 
   <style>
     .auth-art {
@@ -281,7 +283,11 @@
 <div class="auth-wrap">
   <section class="auth-art">
     <div class="auth-art-logo">
-      <?!= include('BrandLogo'); ?>
+      <? if (typeof include === "function") { ?>
+        <?!= include('BrandLogo'); ?>
+      <? } else { ?>
+        <img class="oi-logo-mark" src="./icons/icon-192.png" alt="Logo Oi Cake & Bakery" onerror="this.style.display='none'">
+      <? } ?>
     </div>
 
     <div>
@@ -325,8 +331,10 @@
               referrerpolicy="no-referrer"
               onerror="this.parentElement.outerHTML = document.getElementById('fallbackInlineLogo').innerHTML;">
           </div>
-          <template id="fallbackInlineLogo"><?!= include('BrandLogo'); ?></template>
-        <? } else { ?>
+          <template id="fallbackInlineLogo">
+            <? if (typeof include === "function") { ?><?!= include('BrandLogo'); ?><? } ?>
+          </template>
+        <? } else if (typeof include === "function") { ?>
           <?!= include('BrandLogo'); ?>
         <? } ?>
 
@@ -522,8 +530,8 @@
 
 <script>
 const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycby00LXcgPfauj--RnFz8GsEY5sVgvHcJ73L3BcHN3xP7HA1_MgI7uBIiYQ_9SLVWkai/exec";
-const SERVER_APP_URL = <?= JSON.stringify(safeBaseUrl) ?>;
-const SERVER_HOME_URL = <?= JSON.stringify(safeHomeUrl) ?>;
+const SERVER_APP_URL = <? if (typeof appUrl !== "undefined" && appUrl) { ?><?= JSON.stringify(safeBaseUrl) ?><? } else { ?>""<? } ?>;
+const SERVER_HOME_URL = <? if (typeof homeUrl !== "undefined" && homeUrl) { ?><?= JSON.stringify(safeHomeUrl) ?><? } else { ?>""<? } ?>;
 const SESSION_STORAGE_KEY = "oi_finance_user";
 
 let loginTimeoutId = null;
