@@ -1,4 +1,4 @@
-const CACHE_VERSION = "finance-oi-v1.1.0";
+const CACHE_VERSION = "finance-oi-v1.2.0";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
@@ -6,23 +6,30 @@ const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./home-Oi.html",
   "./login-Oi.html",
   "./dashboard-Oi.html",
   "./product-Oi.html",
   "./sales-Oi.html",
+  "./report-Oi.html",
+  "./brandlogo.html",
   "./manifest.json",
   "./offline.html",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
 
-// Install: pre-cache aset inti
+// Install: pre-cache aset inti dengan bypass HTTP cache
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE).then(async (cache) => {
       for (const url of PRECACHE_URLS) {
         try {
-          await cache.add(url);
+          const req = new Request(url, { cache: "reload" });
+          const res = await fetch(req);
+          if (res && res.ok) {
+            await cache.put(url, res);
+          }
         } catch (err) {
           // Lewati jika file opsional belum tersedia di repo
         }
@@ -30,6 +37,13 @@ self.addEventListener("install", (event) => {
     })
   );
   self.skipWaiting();
+});
+
+// Pesan kontrol opsional dari halaman (mis. skipWaiting)
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 // Activate: hapus cache versi lama
@@ -68,7 +82,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // 1. Jangan cache panggilan dinamis Google Apps Script /exec
+  // 1. Jangan cache panggilan dinamis Google Apps Script / JSONP
   if (isAppsScriptRequest(url)) {
     return;
   }
@@ -85,7 +99,9 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(async () => {
-          const cachedPage = await caches.match(request);
+          const cachedPage =
+            (await caches.match(request)) ||
+            (await caches.match(request, { ignoreSearch: true }));
           if (cachedPage) return cachedPage;
 
           const cachedLogin = await caches.match("./login-Oi.html");
